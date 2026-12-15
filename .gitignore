@@ -8,3 +8,9 @@ dist/
 .supabase/
 supabase/.temp/
 supabase/.branches/
+
+# Firebase local/emulator logs
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/

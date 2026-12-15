@@ -31,7 +31,7 @@ export function LoadingScreen({onComplete}:{onComplete?:()=>void}){
     <div className="loading-brand" aria-hidden="true"><Brand/></div>
     <MagicCircle/>
     <h1 id="loading-title" ref={title} tabIndex={-1}>Entrando em Second Dawn...</h1>
-    <p className="loading-copy" role="status">{complete?'Tudo pronto.':'Preparando sua história.'}</p>
+    <p className="loading-copy" role="status">{complete?'Concluindo a entrada…':'Preparando sua história.'}</p>
     <LoadingProgressBar complete={complete}/>
   </section>;
 }

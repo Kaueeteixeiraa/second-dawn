@@ -1,10 +1,13 @@
 /** Bind an authenticated server provider at the composition root in a future release. */
 export type AuthOutcome = { status:'success'; message:string; requiresEmailConfirmation?:boolean; userId?:string }
-  | {status:'unavailable'|'error'; message:string};
+  | {status:'unavailable'|'error'; message:string; canResend?:boolean; canFinishProfile?:boolean};
 export interface AuthService {
   signIn(data: { identifier:string; password:string; remember?:boolean }): Promise<AuthOutcome>;
   signUp(data: { username:string; email:string; password:string }): Promise<AuthOutcome>;
   recover(data: { email:string }): Promise<AuthOutcome>;
+  resendConfirmation?(data:{identifier:string;password:string}):Promise<AuthOutcome>;
+  finishProfile?(data:{identifier:string;password:string;username:string}):Promise<AuthOutcome>;
+  confirmEmail?(code:string):Promise<AuthOutcome>;
   signOut?(): Promise<AuthOutcome>;
   restoreSession?(): Promise<string|null>;
   onSessionEnded?(callback:()=>void):()=>void;

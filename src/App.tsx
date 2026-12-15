@@ -13,7 +13,7 @@ import { SettingsPage } from './settings/SettingsPage';
 import { usePreferences } from './settings/usePreferences';
 import { SavePage } from './saves/SavePage';
 import type { SavePageProps } from './saves/SavePage';
-import type { SaveRepository } from './saves/repository';
+import type { SaveRecord, SaveRepository } from './saves/repository';
 import type { EmailCallback } from './auth/clientConfig';
 import { ResetPassword } from './auth/ResetPassword';
 import { LoadingScreen } from './loading/LoadingScreen';
@@ -35,6 +35,9 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
   const [userId,setUserId]=useState<string|null>(null);
   const [initializing,setInitializing]=useState(Boolean(service.restoreSession));
   const [resetting,setResetting]=useState(false);
+  const [portalDone,setPortalDone]=useState(false);
+  const [initialSaves,setInitialSaves]=useState<ReadonlyArray<SaveRecord>|null>(null);
+  const [saveLoadFailed,setSaveLoadFailed]=useState(false);
   const [loginNotice,setLoginNotice]=useState('');
   const repository=useMemo(()=>userId&&repositoryFor?repositoryFor(userId):saves?.repository,[userId,repositoryFor,saves?.repository]);
   const [arrival,setArrival]=useState<LoginArrival|null>(null);
@@ -47,12 +50,13 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
   },[]);
   useEffect(()=>{
     let active=true;
-    const reset=()=>{if(active){setUserId(null);setPostLogin('none');setArrival(null);}};
+    const reset=()=>{if(active){setUserId(null);setPostLogin('none');setArrival(null);setInitialSaves(null);}};
     const unsubscribe=service.onSessionEnded?.(reset);
     async function load(){
       try{
         if(emailCallback?.kind==='confirm'){
-          if(active)setLoginNotice(emailCallback.failed?'Não foi possível confirmar o e-mail. Verifique o link ou solicite um novo cadastro.':'Se o e-mail foi confirmado, você já pode entrar com a senha.');
+          const answer=emailCallback.code&&!emailCallback.failed?await service.confirmEmail?.(emailCallback.code):undefined;
+          if(active)setLoginNotice(answer?.message??(emailCallback.failed?'Não foi possível confirmar o e-mail.':'Se o e-mail foi confirmado, você já pode entrar com a senha.'));
           return;
         }
         if(emailCallback?.kind==='recovery'){
@@ -73,6 +77,17 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
     return ()=>{active=false;unsubscribe?.();};
   },[service,emailCallback]);
   useEffect(()=>{if(postLogin==='none'&&route==='inicio'&&change.current)homeButton.current?.querySelector('button')?.focus({preventScroll:true});},[route,postLogin]);
+  useEffect(()=>{
+    if(postLogin!=='loading'||!repository)return;
+    let active=true;
+    repository.list().then(rows=>{if(active)setInitialSaves(rows);},()=>{if(active)setSaveLoadFailed(true);});
+    return ()=>{active=false;};
+  },[postLogin,repository]);
+  useEffect(()=>{
+    if(postLogin!=='loading'||!portalDone)return;
+    if(saveLoadFailed){setPostLogin('saves');return;}
+    if(!repository||initialSaves!==null)setPostLogin('saves');
+  },[postLogin,portalDone,repository,initialSaves,saveLoadFailed]);
   function navigate(to:Route) {
     if(to==='inicio'){setArrival(null);history.pushState(null,'',location.pathname+location.search);change.current=true;setRoute('inicio');}
     else if(route!==to){location.hash=to;}
@@ -82,7 +97,7 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
     const result=await service.signOut();
     if(result.status!=='success')throw new Error('Não foi possível encerrar a sessão.');
     navigate('inicio');
-    setPostLogin('none');setUserId(null);
+    setPostLogin('none');setUserId(null);setInitialSaves(null);
   }
   return <>
     <Atmosphere/><Frame/>
@@ -90,8 +105,8 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
       {initializing ? <p role="status">Verificando sua sessão…</p>
         : resetting ? <ResetPassword service={service} onExit={message=>{setResetting(false);setLoginNotice(message??'');navigate('entrar');}}/>
         : postLogin==='settings' ? <SettingsPage prefs={prefs} onApply={apply} onBack={()=>setPostLogin('saves')} onExit={exitSession}/>
-        : postLogin==='saves' ? <SavePage {...saves} repository={repository} onExit={exitSession} onSettings={()=>setPostLogin('settings')}/>
-        : postLogin==='loading' ? <LoadingScreen onComplete={()=>setPostLogin('saves')}/>
+        : postLogin==='saves' ? <SavePage {...saves} repository={repository} initialRecords={initialSaves??undefined} onExit={exitSession} onSettings={()=>setPostLogin('settings')}/>
+        : postLogin==='loading' ? <LoadingScreen onComplete={()=>setPortalDone(true)}/>
         : route==='inicio'
         ? <section className="home enter-view">
             <Brand/>
@@ -101,7 +116,7 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
             </div>
           </section>
         : route==='criar-conta' ? <RegistrationPage service={service} onBack={()=>navigate('inicio')} onCreated={received=>{setArrival(received);navigate('entrar');}}/>
-        : route==='entrar' ? <LoginPage service={service} arrival={arrival} loginNotice={loginNotice} onAuthenticated={id=>{if(repositoryFor&&!id){setLoginNotice('Não foi possível verificar sua conta.');return;}setUserId(id??null);setArrival(null);setLoginNotice('');setPostLogin('loading');}} onBack={()=>navigate('inicio')} onRecover={()=>navigate('recuperar')}/>
+        : route==='entrar' ? <LoginPage service={service} arrival={arrival} loginNotice={loginNotice} onAuthenticated={id=>{if(repositoryFor&&!id){setLoginNotice('Não foi possível verificar sua conta.');return;}setUserId(id??null);setArrival(null);setLoginNotice('');setPortalDone(false);setInitialSaves(null);setSaveLoadFailed(false);setPostLogin('loading');}} onBack={()=>navigate('inicio')} onRecover={()=>navigate('recuperar')}/>
         : <AuthForm key={route} mode={route} navigate={navigate} service={service}/>}
     </main>
   </>;

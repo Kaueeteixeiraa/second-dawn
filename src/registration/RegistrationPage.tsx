@@ -79,7 +79,7 @@ function RegistrationForm({onBack,onCreated,service}:Props) {
       <PortalButton type="button" icon="back" tone="secondary" onClick={onBack}>Voltar</PortalButton>
     </div>
     <p className="registration-status" data-outcome={outcome?.status} aria-live="polite" aria-atomic="true">
-      {outcome?.message??(service===previewAuth?'Prévia do cadastro. Use apenas dados de teste.':'Pode ser necessário confirmar seu endereço por e-mail.')}
+      {outcome?.message??(service===previewAuth?'Prévia do cadastro. Use apenas dados de teste.':'Você precisa confirmar seu endereço por e-mail.')}
     </p>
   </form>;
 }

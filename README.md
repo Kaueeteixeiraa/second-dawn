@@ -1,48 +1,30 @@
 # Second Dawn · Art & Love the Game
 
-Nova base web, independente da edição anterior. React 19, TypeScript 5.9, Vite 7. O projeto não utiliza Ren'Py. Não há integração com partidas ou contas do jogo anterior.
+React 19, TypeScript 5.9 e Vite 7. O GitHub Pages serve o site, incluindo a arte existente. Firebase Authentication (e-mail e senha) e Cloud Firestore (Standard, modo Native) são o único backend. O nome de usuário do jogo não é uma credencial de acesso. O Firebase envia confirmação e recuperação sem configuração de SMTP próprio, até as cotas do Spark.
 
-## Rodar
-Node 22.13+ recomendado (ou Node 24).
-- `npm ci`
-- `npm run dev`
-- `npm test` e `npm run build`
+## Preparar o projeto Firebase
 
-O build estático sai em `dist/`. As telas usam hash de URL, portanto o servidor estático não precisa de regras de reescrita.
+1. No [Console Firebase](https://console.firebase.google.com/), crie um projeto dedicado chamado **Second Dawn** no **Spark**. Não associe faturamento; Analytics não é necessário. Confirme o ID do projeto antes de qualquer configuração.
+2. Registre um aplicativo **Web**, sem habilitar Firebase Hosting. Copie o objeto público `firebaseConfig`: de `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId` e `appId` para as variáveis correspondentes de `.env.example`. O bucket é opcional e não é utilizado. Não compartilhe chaves administrativas, service accounts ou senhas.
+3. Em **Authentication → Sign-in method**, habilite **Email/Password** (não Email Link). Em **Settings → Authorized domains**, acrescente `kaueeteixeiraa.github.io` (somente hostname). Se necessário, habilite a proteção contra enumeração e aplique política de senha de pelo menos 8 caracteres no servidor.
+4. Em **Authentication → Templates**, use `https://kaueeteixeiraa.github.io/second-dawn/` como URL de ação personalizada de verificação e redefinição, seguindo a [configuração oficial](https://firebase.google.com/docs/auth/custom-email-handler). O jogo valida o código com o SDK e não aceita redirecionamento externo fornecido no link. Não use esse handler para um futuro recurso de troca de e-mail sem antes implementar `recoverEmail`.
+5. Crie a base padrão **Cloud Firestore** em modo **Production**, não Test, com edição Standard. A região não é alterável após criação; escolha uma próxima dos jogadores entre as que o console oferecer. Antes de publicar a interface com acesso ao projeto, publique as regras do repositório em Firestore → Rules (ou `npx firebase deploy --only firestore:rules,firestore:indexes --project ID_DO_PROJETO`, autenticado na conta autorizada).
+6. No GitHub, salve como **Actions variables** os campos públicos de `.env.example` (Repository Settings → Secrets and variables → Actions → Variables). A publicação em **Pages → Source: GitHub Actions** usa essas variáveis. Não publique com configuração incompleta. Depois de validar a mudança, retire as variáveis antigas do workflow, sem apagar o projeto ou os dados anteriores.
 
-## Estrutura
-- `src/ui/`: marca, moldura, fundo e botões com SVG.
-- `src/auth/`: formulários, validação independente e a interface AuthService para um futuro backend.
-- `src/styles.css`: enquadramento, animações e redução de movimento.
-- `scripts/render-mist.py`: fonte das duas texturas decorativas locais. Renderizar novamente é opcional (Pillow e NumPy); não é necessário pra rodar o jogo.
+## Executar localmente
 
-A autenticação, recuperação e criação de conta reais não são habilitadas na prévia. Os formulários validam os dados e não enviam, registram ou guardam senhas. O aviso da prévia não é termo de uso do jogo futuro. Não crie lógica de credenciais no armazenamento do navegador; conecte um provedor autenticado no serviço quando essa fase for solicitada.
+- `npm ci`, `npm test`, `npm run build`.
+- `npm run test:firebase` executa o Emulator Suite com o projeto local `demo-second-dawn` e testa as regras; requer Java 21 ou superior.
+- Para abrir a interface com backend local, rode `npx firebase emulators:start --project demo-second-dawn --only auth,firestore` e, em outro terminal, `VITE_FIREBASE_EMULATORS=true npm run dev`. O emulador não envia e-mail real. Use apenas as mensagens geradas pela instância local.
+- Com o projeto real, use `.env.local` e `npm run dev`; autorize localhost no Firebase somente se precisar testar as ações de e-mail nessa origem. Não use contas reais para testes destrutivos.
 
-A moldura fica fixa, a névoa é animada com transform/opacity, sem vídeo ou JavaScript por quadro. O aplicativo respeita a preferência de redução de movimento do dispositivo.
+## Dados e fluxo
 
-## Passagem do cadastro para o login
-O formulário de cadastro só segue para Entrar ao receber sucesso do provedor. Apenas o e-mail e o aviso passam de uma tela para outra, na memória do aplicativo. A senha não é reaproveitada; o jogador precisa digitar e enviar a senha. Se o provedor sinaliza confirmação por e-mail, o aviso explica esse passo.
-Na tela Entrar, “Lembrar de mim” é exclusivamente uma preferência do identificador, nunca de senha ou sessão. Desmarcar apaga essa preferência. A publicação ainda não tem um provedor de autenticação conectado: o serviço efetivamente retorna “indisponível” sem transmitir dados. O teste com resposta de sucesso, erro e confirmação é isolado do build entregue.
+- A criação de conta usa uma sessão separada em memória e encerra essa sessão. O perfil e a reserva do nome em minúsculas são gravados atomicamente. As regras proíbem sobrescrever ou listar reservas. Para manter a normalização verificável no servidor, nomes aceitam letras sem acento, números, `.`, `_` e `-`. Se a conta for criada mas o perfil ficar pendente, o login orienta o jogador a terminar o perfil.
+- Só um e-mail confirmado e um perfil válido abrem o jogo. O login por e-mail respeita **Lembrar de mim**. O portal só inicia depois da confirmação do login e fica por pelo menos cinco segundos; não exibe slots antes de concluir a consulta ou sinalizar erro.
+- Cada UID só acessa seus saves; somente IDs 01 a 10 são válidos. A tela monta slots vazios sem gravar campanhas fictícias. As preferências locais não alteram nenhuma campanha.
+- Após publicar, teste em janela anônima com duas caixas sob controle do responsável: cadastro, e-mail recebido, login manual, recuperação, senha inválida, persistência, logout, portal, isolamento e exatamente dez slots. Registre separadamente o que foi confirmado por teste local e por teste público.
 
-## Portal pós-login
-A resposta de login com status de sucesso é o único ponto que monta o portal no jogo. Após cinco segundos, o portal dá lugar aos saves sem encerrar nem recriar a sessão. O arquivo de demonstração visual não faz parte da publicação do jogo.
+## Limites
 
-## Saves
-A tela renderiza exatamente dez slots permanentes (`save-01` até `save-10`), sem conteúdo criado automaticamente. Selecionar um slot vazio não grava nada. O repositório de campanhas tem contrato separado, previsto para ser fornecido por jogador autenticado; a implementação em memória é para testes, não é usada na publicação. Os testes verificam isolamento de personagem, escolhas, inventário, afinidade e revisão. Quando um provedor real estiver disponível, a tela Sair exige confirmação e só volta à entrada após a confirmação de logout do serviço. O backend e o motor de capítulos não fazem parte desta etapa.
-
-## Preferências
-Saves → Configurações reutiliza a mesma navegação e moldura. As mudanças ficam em rascunho até Aplicar; Cancelar não grava; Restaurar padrões pede confirmação e volta os controles aos padrões para revisão. As preferências ficam numa chave própria no navegador, sem ler ou escrever os slots ou a autenticação. Tela cheia usa a API do navegador e pode exigir a ação Aplicar depois de reabrir. A resolução regula a escala interna das áreas de jogo; a meta de FPS apenas regula efeitos, não controla a taxa real do navegador. Áudio e leitura guardam preferências e expõem funções para os sistemas futuros, sem reprodução de áudio ou diálogos fictícios.
-
-## Publicação e contas reais
-
-Esta edição usa o Supabase Auth e PostgreSQL. O endereço público previsto é `https://kaueeteixeiraa.github.io/second-dawn/` (só vale depois que Pages concluir o deploy).
-
-1. Copie `.env.example` para `.env.local`. Use apenas a URL HTTPS do projeto e sua chave publicável. A chave antiga com papel `anon` também é aceita. Nunca forneça `service_role`, `sb_secret_`, senha de banco ou SMTP ao Vite, ao repositório ou ao workflow.
-2. Em um **projeto Supabase dedicado**, aplique, em ordem, as migrations em `supabase/migrations/`. Elas criam perfis a partir do nome enviado no cadastro e dão a cada conta até dez slots, protegidos por RLS. Não reutilize sem revisar um projeto que já tenha usuários ou tabelas com os mesmos nomes.
-3. Publique `supabase/functions/username-login/` com a configuração em `supabase/config.toml`. A função autentica a senha no Supabase, usa a credencial administrativa padrão **somente no servidor**, limita tentativas e não devolve o e-mail na resposta. Restrinja `SECOND_DAWN_ALLOWED_ORIGINS` às origens autorizadas; o padrão de produção é `https://kaueeteixeiraa.github.io`. Para testar login por nome de usuário em outra origem, adicione-a explicitamente via secret da função. O login por e-mail usa o Auth diretamente.
-4. Em Authentication → URL Configuration, escolha a URL pública final em **Site URL**. Inclua a URL da pasta do jogo terminada em `/` e as URLs de retorno com `?sd_flow=confirm` e `?sd_flow=recovery` em **Redirect URLs**. Localhost deve ser autorizado só quando for usado para testes. Mantenha confirmação de e-mail ativada e configure um [SMTP próprio](https://supabase.com/docs/guides/auth/auth-smtp) antes de abrir cadastro para o público; o remetente padrão do Supabase é limitado aos endereços da equipe. Valide também o domínio remetente no provedor de e-mail. O link de recuperação deve ser aberto no navegador onde foi solicitado.
-5. No repositório dedicado, em **Settings → Secrets and variables → Actions → Variables**, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. Para projetos que ainda usam a chave legada, use `VITE_SUPABASE_ANON_KEY` no lugar da publicável.
-6. Em **Settings → Pages → Source**, escolha **GitHub Actions**. O workflow `.github/workflows/pages.yml` usa Node 24 e npm, testa, compila e publica `dist/` a cada push em `main`. A compilação de Pages para se a configuração pública estiver ausente ou se a chave não for publicável/anon.
-7. Abra o link indicado pelo job **deploy**. Cadastre duas contas de teste com e-mails controlados, confirme os links e entre por e-mail e usuário. Verifique o portal, os dez slots vazios, recuperação e logout. Não use e-mails de terceiros para testes.
-
-A sessão é persistida pelo SDK oficial, não pela opção “Lembrar de mim” (que só preenche o identificador). A abertura da área de saves verifica o usuário com o Auth e consulta apenas registros da conta. Volumes e gráficos continuam em armazenamento separado. O portal dura pelo menos cinco segundos no login novo; ao reabrir com sessão válida, o jogador vai direto aos saves. Ainda não há capítulos nem criação de personagem.
+Mantenha o [Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans), monitore as [cotas de autenticação](https://firebase.google.com/docs/auth/limits) e [Firestore](https://firebase.google.com/docs/firestore/pricing). Não use Blaze, Cloud Functions, Cloud Run ou Firebase App Hosting nesta versão.

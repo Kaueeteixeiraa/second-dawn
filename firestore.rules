@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+  function verified(uid) { return owns(uid) && request.auth.token.email_verified == true; }
+  function username(name) { return name is string && name.matches('^[a-zA-Z0-9._-]{3,24}$'); }
+  function dateCreated(data) { return data.createdAt == request.time && data.updatedAt == request.time; }
+  function profile(uid,d) {
+    return d.keys().hasAll(['username','usernameLower','createdAt','updatedAt'])
+      && d.keys().hasOnly(['username','usernameLower','createdAt','updatedAt'])
+      && username(d.username) && d.usernameLower == d.username.lower() && dateCreated(d)
+      && getAfter(/databases/$(db)/documents/usernameClaims/$(d.usernameLower)).data.uid == uid
+      && getAfter(/databases/$(db)/documents/usernameClaims/$(d.usernameLower)).data.username == d.username;
+  }
+  function claim(lower,d) {
+    let uid = request.auth.uid;
+    return d.keys().hasAll(['uid','username']) && d.keys().hasOnly(['uid','username'])
+      && d.uid == uid && username(d.username) && lower == d.username.lower()
+      && getAfter(/databases/$(db)/documents/users/$(uid)).data.usernameLower == lower
+      && getAfter(/databases/$(db)/documents/users/$(uid)).data.username == d.username;
+  }
+  function limited(s,n) { return s is string && s.size() > 0 && s.size() <= n; }
+  function slot(id,n) {
+    return n is int && n >= 1 && n <= 10
+      && ['save-01','save-02','save-03','save-04','save-05','save-06','save-07','save-08','save-09','save-10'][n-1] == id;
+  }
+  function save(id,d) {
+    return d.keys().hasAll(['slotNumber','storyName','characterName','chapterId','sceneId','gameState','thumbnailUrl','createdAt','updatedAt','revision'])
+      && d.keys().hasOnly(['slotNumber','storyName','characterName','chapterId','sceneId','gameState','thumbnailUrl','createdAt','updatedAt','revision'])
+      && slot(id,d.slotNumber) && limited(d.storyName,120) && limited(d.characterName,100)
+      && limited(d.chapterId,100) && limited(d.sceneId,100)
+      && d.revision is int && d.revision > 0 && d.updatedAt == request.time
+      && (d.thumbnailUrl == null || (limited(d.thumbnailUrl,1024) && d.thumbnailUrl.matches('^https://.+$')))
+      && d.gameState is map
+      && d.gameState.keys().hasAll(['chapterTitle','appearance','choices','relationships','inventory','progress'])
+      && d.gameState.keys().hasOnly(['chapterTitle','appearance','choices','relationships','inventory','progress'])
+      && limited(d.gameState.chapterTitle,120)
+      && d.gameState.appearance is map && d.gameState.appearance.size() <= 100
+      && d.gameState.choices is map && d.gameState.choices.size() <= 2000
+      && d.gameState.relationships is map && d.gameState.relationships.size() <= 200
+      && d.gameState.inventory is map && d.gameState.inventory.size() <= 300
+      && d.gameState.progress is map && d.gameState.progress.size() <= 300;
+  }
+  match /usernameClaims/{lower} {
+   allow create: if request.auth != null && claim(lower,request.resource.data);
+  }
+  match /users/{uid} {
+   allow get: if owns(uid);
+   allow create: if owns(uid) && profile(uid,request.resource.data);
+   match /saves/{id} {
+    allow get,list: if verified(uid);
+    allow create: if verified(uid) && save(id,request.resource.data)
+      && dateCreated(request.resource.data) && request.resource.data.revision == 1;
+    allow update: if verified(uid) && save(id,request.resource.data)
+      && request.resource.data.createdAt == resource.data.createdAt
+      && request.resource.data.revision == resource.data.revision + 1;
+   }
+  }
+ }
+}

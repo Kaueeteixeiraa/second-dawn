@@ -27,6 +27,7 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
   const [errors,setErrors]=useState<Errors>({});
   const [outcome,setOutcome]=useState<AuthOutcome|null>(null);
   const [pending,setPending]=useState(false);
+  const [remedy,setRemedy]=useState<'resend'|'profile'|null>(null);
   const [secretRevision,setSecretRevision]=useState(0);
   useEffect(()=>{
     if(arrival)form.current?.querySelector<HTMLInputElement>('#login-password')?.focus({preventScroll:true});
@@ -49,6 +50,7 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
       const result=await service.signIn({identifier:values.identifier,password:values.password,remember:persist});
       if(form.current!==node)return;
       if(result.status==='success'){onAuthenticated(result.userId);return;}
+      setRemedy(result.canResend?'resend':result.canFinishProfile?'profile':null);
       setOutcome(result);
     }catch{
       setOutcome({status:'error',message:'Não foi possível entrar agora. Tente novamente.'});
@@ -56,6 +58,21 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
       busy.current=false;setPending(false);
       if(form.current===node)setSecretRevision(n=>n+1);
     }
+  }
+  async function fixAccount(){
+    const node=form.current;if(!node||busy.current)return;
+    const data=new FormData(node),identifier=String(data.get('identifier')??'').trim(),
+      password=String(data.get('password')??''), username=String(data.get('username')??'').trim();
+    if(!identifier||!password){setOutcome({status:'error',message:'Digite novamente seu e-mail e sua senha.'});return;}
+    if(remedy==='profile'&&!/^[A-Za-z0-9._-]{3,24}$/.test(username)){
+      setOutcome({status:'error',message:'Escolha um nome de 3 a 24 letras sem acento, números, pontos, hífens ou sublinhados.'});return;
+    }
+    busy.current=true;setPending(true);
+    try{
+      const result=remedy==='profile'?await service.finishProfile?.({identifier,password,username}):await service.resendConfirmation?.({identifier,password});
+      if(result){setOutcome(result);if(result.status==='success')setRemedy(null);}
+    }catch{setOutcome({status:'error',message:'Não foi possível concluir agora. Tente novamente.'});}
+    finally{busy.current=false;setPending(false);setSecretRevision(n=>n+1);}
   }
   return <AccountLayout id="login-title" title="Entrar" subtitle="Acesse sua conta e continue sua história." headingRef={heading} className="login-screen">
     <form ref={form} className="registration-form login-form" onSubmit={submit} noValidate aria-busy={pending}
@@ -69,18 +86,20 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
       }}>
       {(arrival||loginNotice)&&<p className="login-arrival" role="status">{arrival?.message??loginNotice}</p>}
       <div className="registration-fields">
-        <FormField name="identifier" label="Nome de usuário ou E-mail" prefix="login" icon="person" autoComplete="username"
+        <FormField name="identifier" label="E-mail" type="email" prefix="login" icon="person" autoComplete="username" inputMode="email"
           autoCapitalize="none" maxLength={254} defaultValue={arrival?.email??saved} error={errors.identifier}/>
         <FormField key={secretRevision} name="password" label="Senha" prefix="login" icon="lock" secret autoComplete="current-password"
           maxLength={128} error={errors.password}/>
       </div>
+      {remedy==='profile'&&<FormField name="username" label="Nome de usuário do jogo" prefix="login" icon="person" maxLength={24}/>}
+      {remedy&&<button className="login-recover" type="button" onClick={()=>void fixAccount()} disabled={pending}>{remedy==='resend'?'Reenviar e-mail de verificação':'Concluir perfil'}</button>}
       <div className="registration-terms login-extras">
         <div className="registration-terms-line">
           <input id="login-remember" name="remember" type="checkbox" checked={remember} aria-describedby="remember-note"
             onChange={e=>{setRemember(e.target.checked);if(!e.target.checked)saveIdentifier('',false);}}/>
           <label htmlFor="login-remember">Lembrar de mim</label>
         </div>
-        <span className="registration-sr-only" id="remember-note">Guarda apenas seu nome de usuário ou e-mail para preencher o campo neste navegador. Sua senha não é guardada pelo jogo.</span>
+        <span className="registration-sr-only" id="remember-note">Mantém sua sessão neste navegador. Sua senha não é guardada pelo jogo.</span>
         <button className="login-recover" type="button" onClick={onRecover}>Esqueci minha senha</button>
       </div>
       <div className="registration-buttons">
@@ -88,7 +107,7 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
         <PortalButton type="button" icon="back" tone="secondary" onClick={onBack}>Voltar</PortalButton>
       </div>
       <p className="registration-status" data-outcome={outcome?.status} aria-live="polite">
-        {outcome?.message??(remember?'Só o identificador é lembrado neste campo, nunca a senha.':service===previewAuth?'Prévia do login. Use apenas dados de teste.':'Entre com seu e-mail ou nome de usuário.')}
+        {outcome?.message??(remember?'Sua sessão fica ativa neste navegador, sem salvar a senha.':service===previewAuth?'Prévia do login. Use apenas dados de teste.':'Entre com o e-mail cadastrado.')}
       </p>
     </form>
   </AccountLayout>;

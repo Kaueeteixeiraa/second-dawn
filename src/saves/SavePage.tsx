@@ -10,29 +10,30 @@ import './saves.css';
 
 export type SavePageProps={
  repository?:SaveRepository;
+ initialRecords?:ReadonlyArray<SaveRecord>;
  onNewStory?:(slot:SlotId)=>void;
  onContinue?:(record:SaveRecord)=>void;
  onExit:()=>Promise<void>;
  onSettings?:()=>void;
  preview?:boolean;
 };
-export function SavePage({repository,onNewStory,onContinue,onExit,onSettings,preview=false}:SavePageProps) {
+export function SavePage({repository,initialRecords,onNewStory,onContinue,onExit,onSettings,preview=false}:SavePageProps) {
   const heading=useRef<HTMLHeadingElement>(null);
   const {open,exitDialog}=useExitDialog(onExit);
-  const [records,setRecords]=useState<ReadonlyArray<SaveRecord>>([]);
+  const [records,setRecords]=useState<ReadonlyArray<SaveRecord>>(initialRecords??[]);
   const [selection,setSelection]=useState<SlotId|null>(null);
   const [notice,setNotice]=useState('');
-  const [loadState,setLoadState]=useState<'idle'|'loading'|'error'>(repository?'loading':'idle');
+  const [loadState,setLoadState]=useState<'idle'|'loading'|'error'>(repository&&!initialRecords?'loading':'idle');
   const slots=useMemo(()=>assembleSlots(records),[records]);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[]);
   useEffect(()=>{
-    if(!repository)return;
+    if(!repository||initialRecords)return;
     let current=true;
     setLoadState('loading');setRecords([]);setSelection(null);setNotice('');
     repository.list().then(found=>{if(current){setRecords(found);setLoadState('idle');}},
       ()=>{if(current)setLoadState('error');});
     return ()=>{current=false;};
-  },[repository]);
+  },[repository,initialRecords]);
   function select(slot:SaveSlotModel){
     if(loadState!=='idle')return;
     setSelection(slot.id);

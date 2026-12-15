@@ -4,9 +4,9 @@ import { validate } from '../src/auth/validation.ts';
 import { previewAuth } from '../src/auth/service.ts';
 const blank={identifier:'',username:'',email:'',password:'',confirm:'',terms:false};
 const full={identifier:'Aurora',username:'Aurora.Vesper',email:'aurora@example.test',password:'Teste2027!',confirm:'Teste2027!',terms:true};
-test('login validates empty fields and accepts email or username',()=>{
+test('login validates empty fields and only accepts an email',()=>{
  assert.deepEqual(Object.keys(validate('entrar',blank)).sort(),['identifier','password']);
- assert.deepEqual(validate('entrar',full),{});
+ assert.ok(validate('entrar',full).identifier);
  assert.deepEqual(validate('entrar',{...full,identifier:full.email}),{});
  assert.ok(validate('entrar',{...full,identifier:'x@'}).identifier);
 });

@@ -1,7 +1,4 @@
-import { isPublicSupabaseKey } from '../src/auth/clientConfig.ts';
-const url=process.env.VITE_SUPABASE_URL?.trim()??'';
-const key=(process.env.VITE_SUPABASE_PUBLISHABLE_KEY||process.env.VITE_SUPABASE_ANON_KEY||'').trim();
-if(!/^https:\/\/[a-z0-9.-]+\/?$/i.test(url)||!isPublicSupabaseKey(key)){
- console.error('Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY com os valores públicos do projeto. Não use service_role.');
- process.exit(1);
-}
+const required=['API_KEY','AUTH_DOMAIN','PROJECT_ID','MESSAGING_SENDER_ID','APP_ID'];
+const missing=required.filter(key=>!process.env['VITE_FIREBASE_'+key]?.trim());
+if(missing.length)throw new Error('Variáveis Firebase ausentes: '+missing.join(', '));
+if(!/^AIza[\w-]{30,}$/.test(process.env.VITE_FIREBASE_API_KEY)||!/^[-a-z0-9]+\.firebaseapp\.com$/.test(process.env.VITE_FIREBASE_AUTH_DOMAIN))throw new Error('Forneça a configuração pública do aplicativo Web Firebase.');

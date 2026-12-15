@@ -1,5 +1,2 @@
 import { defineConfig } from 'vite';
-export default defineConfig({
- base:'./',
- build:{rollupOptions:{output:{manualChunks(id){if(id.includes('/node_modules/@supabase/'))return 'supabase';}}}},
-});
+export default defineConfig({base:'./',build:{rollupOptions:{output:{manualChunks(id){if(id.includes('/node_modules/@firebase/')||id.includes('/node_modules/firebase/'))return 'firebase';}}}}});
