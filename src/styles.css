@@ -3,7 +3,9 @@
 :root{color-scheme:dark;--black:#080304;--black-red:#120406;--wine:#31050d;--red:#a81028;--flare:#e5233d;--red-soft:#7c1525;--gold:#e8d0b5;--pale:#ffe9d0;--muted:#d1aaaa;--frame-inset:clamp(12px,1.61vw,32px);--u:min(1vw,1.77778svh);--italic:"Cormorant Dawn",Georgia,serif;--serif:Georgia,"Times New Roman",serif;--system:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 html,body,#root{min-height:100%;margin:0}
-body{margin:0;background:var(--black);color:var(--gold);font-family:var(--system)}
+body{margin:0;background:var(--black);color:var(--gold);font-family:var(--system);-webkit-user-select:none;user-select:none}
+:is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=search],input[type=url],input[type=tel],input[type=number],textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}
+:is(img,svg){-webkit-user-drag:none}
 h1,h2,p{margin:0}
 button,input{font:inherit}
 button{cursor:pointer}

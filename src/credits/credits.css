@@ -9,3 +9,13 @@
 .credits-card dt{color:#e8b3ab;font-size:.98rem}
 .credits-card dd{margin:.25rem 0 0;font-size:1.33rem}
 .credits-thanks{margin:1.6rem 0 0;color:#f4c7ad;font-style:italic}
+
+@media(min-width:1024px) and (min-height:560px) and (orientation:landscape){
+ .credits-content{display:grid;align-content:center;justify-items:center}
+ .credits-content .save-page-heading{width:100%;margin-bottom:clamp(8px,1.4dvh,22px)}
+ .credits-card{margin:0 auto;width:min(68%,43rem);padding:clamp(16px,3.7dvh,44px)}
+ .credits-card h2{font-size:clamp(2rem,5.4dvh,3.55rem)}
+ .credits-subtitle{margin:.25rem 0 clamp(10px,2dvh,18px)}
+ .credits-card dl{gap:clamp(3px,.8dvh,12px)}
+ .credits-thanks{margin:clamp(10px,2.4dvh,25px) 0 0}
+}

@@ -10,10 +10,10 @@
 .save-brand .brand-caption{margin-top:calc(var(--save-u)*.6)}
 .save-brand .brand-flourish{width:100%}
 .save-castle{
-  position:relative;margin-top:calc(var(--save-u)*-.83);width:112%;height:calc(var(--save-u)*14.6);
-  mask-image:radial-gradient(ellipse 65% 65% at 52% 49%,black 49%,#000b 73%,transparent 100%);
+  position:relative;margin:0 auto;width:100%;max-width:420px;aspect-ratio:3/2;
+  mask-image:radial-gradient(ellipse 70% 73% at 50% 46%,#000 59%,#000c 76%,transparent 100%);
 }
-.save-castle img{width:100%;height:100%;object-fit:cover;object-position:50% 47%;display:block}
+.save-castle img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;mix-blend-mode:lighten}
 .save-castle-luminance{
   position:absolute;inset:0;background:radial-gradient(ellipse at 54% 42%,#ef13372d 1%,transparent 63%);
   animation:saves-moonlight 11s ease-in-out infinite alternate;mix-blend-mode:screen;pointer-events:none;
@@ -25,7 +25,7 @@
 .save-sidebar-nav .portal-button{height:calc(var(--save-u)*3.55);min-height:40px;font-size:clamp(1.17rem,calc(var(--save-u)*1.83),2.25rem)}
 .save-sidebar-nav .portal-button[disabled]{cursor:default;transform:none;opacity:.78;filter:none;--button-top:#170407;--button-bottom:#0d0203}
 .save-sidebar-nav .portal-button[disabled] .portal-glint{display:none}
-.save-rose{position:absolute;z-index:-1;bottom:calc(var(--save-u)*-4.4);left:calc(var(--save-u)*-2.25);width:calc(var(--save-u)*13.25);height:auto;opacity:.82;pointer-events:none}
+.save-rose{position:absolute;z-index:-1;bottom:0;left:0;width:calc(var(--save-u)*13.25);height:auto;opacity:.82;pointer-events:none}
 .save-content{min-width:0;padding-top:calc(var(--save-u)*.68)}
 .save-page-heading{text-align:center;margin-bottom:calc(var(--save-u)*1.03)}
 .save-page-heading h1{
@@ -100,7 +100,7 @@
 @media(max-width:760px) and (orientation:portrait){
   .save-page{--save-u:2vw;grid-template-columns:1fr;row-gap:24px}
   .save-brand{--u:clamp(5px,1.9vw,9px);width:min(100%,266px)}
-  .save-castle{width:min(100%,390px);height:116px}
+  .save-castle{width:min(78%,267px);height:auto}
   .save-sidebar-nav{width:min(100%,395px);grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .save-rose{display:none}
   .save-grid{gap:8px;grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
@@ -111,4 +111,22 @@
 @media(prefers-reduced-motion:reduce){
   .save-slot:hover,.save-slot:active,.save-slot:hover .save-slot-icon{transform:none}
   .save-castle-luminance{animation:none!important}
+}
+
+/* Fixed composition when the desktop has room; the natural block flow is the
+   fallback for narrow screens and large browser zoom, never clipped content. */
+@media(min-width:1024px) and (min-height:560px) and (orientation:landscape){
+ .stage.stage--saves{min-height:100svh;min-height:100dvh;padding:calc(var(--frame-inset) + 12px) calc(var(--frame-inset) + 22px)}
+ html .stage--saves .save-page{
+  --save-u:min(1vw,1.50dvh);
+  grid-template-columns:minmax(0,.303fr) minmax(0,1fr);
+  column-gap:clamp(16px,2vw,41px);align-items:center;
+ }
+ .save-sidebar{padding-inline:2px;margin-block:auto}
+ .save-brand{width:100%;--u:calc(var(--save-u)*.56)}
+ .save-castle{width:min(100%,calc(var(--save-u)*25))}
+ .save-sidebar-nav{width:min(94%,390px);gap:clamp(5px,.8dvh,12px);margin-top:0}
+ .save-sidebar-nav .portal-button{min-height:36px;height:clamp(37px,5.95dvh,67px)}
+ .save-rose{width:clamp(76px,8vw,150px);left:0;bottom:1%;opacity:.42}
+ .save-content{padding-top:0}
 }
