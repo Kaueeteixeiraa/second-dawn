@@ -20,7 +20,7 @@ export function RegistrationTerms({error,live=false}:{error?:string;live?:boolea
       <h2 id="registration-policy-title">{document==='terms'?'Termos de Uso':'Política de Privacidade'} · {live?'Acesso de teste':'Prévia'}</h2>
       {document==='terms'
         ? <p>{live?'Second Dawn está em desenvolvimento. A conta dá acesso ao jogo em teste. Use uma senha exclusiva e não compartilhe suas credenciais. Novas funcionalidades podem mudar antes do lançamento.':'Esta é uma prévia da tela de cadastro. Use apenas dados fictícios. Nenhuma conta é criada.'}</p>
-        : <p>{live?'O Supabase processa seu e-mail, usuário e credenciais para criar a conta e autenticar. A senha não é armazenada pelo jogo no navegador. A sessão e as preferências persistem neste navegador; os saves ficam vinculados à sua conta.':'O formulário valida os campos no navegador. Nesta prévia, nada é enviado ou gravado por ele.'}</p>}
+        : <p>{live?'O Firebase Authentication processa seu e-mail e sua senha. O nome de usuário é armazenado no Firestore. A senha não é armazenada pelo jogo no navegador. A sessão pode ser lembrada neste navegador; as preferências ficam separadas; os saves ficam vinculados à sua conta.':'O formulário valida os campos no navegador. Nesta prévia, nada é enviado ou gravado por ele.'}</p>}
       <button type="button" className="text-action" onClick={()=>dialog.current?.close()} autoFocus>Fechar</button>
     </dialog>
   </div>;
