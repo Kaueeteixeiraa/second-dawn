@@ -24,3 +24,6 @@
 .login-screen .registration-terms button.login-recover{
  font:italic clamp(1.13rem,calc(var(--reg)*1.66),1.9rem)/1.1 var(--italic);padding:4px 1px;
 }
+.login-verify{border:1px solid #bf6874;border-radius:.8rem;padding:.7rem .95rem;margin:0 0 .4rem;color:#ffe0c7;background:#3a101be8;text-align:left}
+.login-verify strong{font-size:1.05em}
+.login-verify p{margin:.28rem 0 0;line-height:1.45}

@@ -8,14 +8,14 @@ function CastleIllustration(){
     <div className="save-castle-luminance"/>
   </div>;
 }
-export function SaveSidebar({onExit,onSaves,onSettings,active='saves'}:{onExit:()=>void;onSaves:()=>void;onSettings?:()=>void;active?:'saves'|'settings'}){
+export function SaveSidebar({onExit,onSaves,onSettings,onCredits,active='saves'}:{onExit:()=>void;onSaves:()=>void;onSettings?:()=>void;onCredits?:()=>void;active?:'saves'|'settings'|'credits'}){
   return <aside className="save-sidebar">
     <div className="save-brand" aria-hidden="true"><Brand/></div>
     <CastleIllustration/>
     <nav className="save-sidebar-nav" aria-label="Menu do jogo">
       <PortalButton type="button" iconGlyph={<SaveIcon icon="save"/>} tone={active==='saves'?'primary':'secondary'} aria-current={active==='saves'?'page':undefined} onClick={onSaves}>Saves</PortalButton>
       <PortalButton type="button" iconGlyph={<SaveIcon icon="settings"/>} tone={active==='settings'?'primary':'secondary'} aria-current={active==='settings'?'page':undefined} disabled={!onSettings} onClick={onSettings}>Configurações</PortalButton>
-      <PortalButton type="button" iconGlyph={<SaveIcon icon="info"/>} tone="secondary" disabled title="Créditos ainda não disponíveis">Créditos</PortalButton>
+      <PortalButton type="button" iconGlyph={<SaveIcon icon="info"/>} tone={active==='credits'?'primary':'secondary'} aria-current={active==='credits'?'page':undefined} disabled={!onCredits} onClick={onCredits}>Créditos</PortalButton>
       <PortalButton type="button" iconGlyph={<SaveIcon icon="exit"/>} tone="secondary" onClick={onExit}>Sair</PortalButton>
     </nav>
     <svg className="save-rose" aria-hidden="true" viewBox="0 0 190 123">

@@ -46,17 +46,19 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
     const persist=data.has('remember');
     saveIdentifier(values.identifier,persist);
     busy.current=true;setPending(true);
+    let keepForResend=false;
     try{
       const result=await service.signIn({identifier:values.identifier,password:values.password,remember:persist});
       if(form.current!==node)return;
       if(result.status==='success'){onAuthenticated(result.userId);return;}
+      keepForResend=Boolean(result.canResend);
       setRemedy(result.canResend?'resend':result.canFinishProfile?'profile':null);
       setOutcome(result);
     }catch{
       setOutcome({status:'error',message:'Não foi possível entrar agora. Tente novamente.'});
     }finally{
       busy.current=false;setPending(false);
-      if(form.current===node)setSecretRevision(n=>n+1);
+      if(form.current===node&&!keepForResend)setSecretRevision(n=>n+1);
     }
   }
   async function fixAccount(){
@@ -82,9 +84,14 @@ export function LoginPage({onBack,onRecover,onAuthenticated,loginNotice,arrival,
         if(field.name==='identifier'||field.name==='password'){
           setErrors(p=>({...p,[field.name]:undefined}));
           if(outcome)setOutcome(null);
+          if(field.name==='identifier')setRemedy(null);
         }
       }}>
-      {(arrival||loginNotice)&&<p className="login-arrival" role="status">{arrival?.message??loginNotice}</p>}
+      {remedy==='resend'&&<div className="login-arrival login-verify" role="status">
+        <strong>Falta confirmar seu e-mail</strong>
+        <p>Abra o e-mail do Second Dawn, clique em confirmar e depois volte pra entrar. Se não estiver na caixa de entrada, confira o spam ou peça outro abaixo.</p>
+      </div>}
+      {!remedy&&(arrival||loginNotice)&&<p className="login-arrival" role="status">{arrival?.message??loginNotice}</p>}
       <div className="registration-fields">
         <FormField name="identifier" label="E-mail" type="email" prefix="login" icon="person" autoComplete="username" inputMode="email"
           autoCapitalize="none" maxLength={254} defaultValue={arrival?.email??saved} error={errors.identifier}/>

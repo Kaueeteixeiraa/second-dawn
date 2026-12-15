@@ -14,8 +14,8 @@ const dialogueColors=[
  ['wine','Vermelho escuro','#4c0a19'],['purple','Roxo escuro','#2c1439'],['blue','Azul escuro','#11293b'],
  ['green','Verde escuro','#253817'],['gold','Dourado escuro','#452b12'],
 ] as const;
-type Props={prefs:Preferences;onApply:(draft:Preferences)=>boolean;onBack:()=>void;onExit:()=>Promise<void>;preview?:boolean};
-export function SettingsPage({prefs,onApply,onBack,onExit,preview}:Props){
+type Props={prefs:Preferences;onApply:(draft:Preferences)=>boolean;onBack:()=>void;onCredits?:()=>void;onExit:()=>Promise<void>;preview?:boolean};
+export function SettingsPage({prefs,onApply,onBack,onCredits,onExit,preview}:Props){
  const [draft,setDraft]=useState(()=>normalizePreferences(prefs));
  const [feedback,setFeedback]=useState('');
  const [actualFull,setActualFull]=useState(()=>Boolean(document.fullscreenElement));
@@ -55,7 +55,7 @@ export function SettingsPage({prefs,onApply,onBack,onExit,preview}:Props){
   lock.current=false;setApplying(false);
  }
  return <section className="save-page settings-page enter-view" aria-labelledby="settings-title">
-  <SaveSidebar active="settings" onSaves={onBack} onSettings={()=>title.current?.focus()} onExit={open}/>
+  <SaveSidebar active="settings" onSaves={onBack} onSettings={()=>title.current?.focus()} onCredits={onCredits} onExit={open}/>
   <section className="settings-content">
    <header className="save-page-heading settings-heading">
     <h1 id="settings-title" ref={title} tabIndex={-1}><SaveIcon icon="settings"/>Configurações</h1>

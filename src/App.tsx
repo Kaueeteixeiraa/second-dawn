@@ -16,6 +16,7 @@ import type { SavePageProps } from './saves/SavePage';
 import type { SaveRecord, SaveRepository } from './saves/repository';
 import type { EmailCallback } from './auth/clientConfig';
 import { ResetPassword } from './auth/ResetPassword';
+import { CreditsPage } from './credits/CreditsPage';
 import { LoadingScreen } from './loading/LoadingScreen';
 import './styles.css';
 
@@ -30,7 +31,7 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
  repositoryFor?:(userId:string)=>SaveRepository;emailCallback?:EmailCallback|null;
 }={}) {
   const [route,setRoute]=useState(getRoute);
-  const [postLogin,setPostLogin]=useState<'none'|'loading'|'saves'|'settings'>('none');
+  const [postLogin,setPostLogin]=useState<'none'|'loading'|'saves'|'settings'|'credits'>('none');
   const {prefs,apply}=usePreferences();
   const [userId,setUserId]=useState<string|null>(null);
   const [initializing,setInitializing]=useState(Boolean(service.restoreSession));
@@ -101,11 +102,12 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
   }
   return <>
     <Atmosphere/><Frame/>
-    <main className={'stage'+(resetting?' stage--registration':(postLogin==='saves'||postLogin==='settings')?' stage--saves':postLogin==='loading'?' stage--loading':route==='inicio'?' stage--home':(route==='criar-conta'||route==='entrar')?' stage--registration':' stage--auth')}>
+    <main className={'stage'+(resetting?' stage--registration':(postLogin==='saves'||postLogin==='settings'||postLogin==='credits')?' stage--saves':postLogin==='loading'?' stage--loading':route==='inicio'?' stage--home':(route==='criar-conta'||route==='entrar')?' stage--registration':' stage--auth')}>
       {initializing ? <p role="status">Verificando sua sessão…</p>
         : resetting ? <ResetPassword service={service} onExit={message=>{setResetting(false);setLoginNotice(message??'');navigate('entrar');}}/>
-        : postLogin==='settings' ? <SettingsPage prefs={prefs} onApply={apply} onBack={()=>setPostLogin('saves')} onExit={exitSession}/>
-        : postLogin==='saves' ? <SavePage {...saves} repository={repository} initialRecords={initialSaves??undefined} onExit={exitSession} onSettings={()=>setPostLogin('settings')}/>
+        : postLogin==='settings' ? <SettingsPage prefs={prefs} onApply={apply} onBack={()=>setPostLogin('saves')} onCredits={()=>setPostLogin('credits')} onExit={exitSession}/>
+        : postLogin==='credits' ? <CreditsPage onSaves={()=>setPostLogin('saves')} onSettings={()=>setPostLogin('settings')} onExit={exitSession}/>
+        : postLogin==='saves' ? <SavePage {...saves} repository={repository} initialRecords={initialSaves??undefined} onExit={exitSession} onSettings={()=>setPostLogin('settings')} onCredits={()=>setPostLogin('credits')}/>
         : postLogin==='loading' ? <LoadingScreen onComplete={()=>setPortalDone(true)}/>
         : route==='inicio'
         ? <section className="home enter-view">
