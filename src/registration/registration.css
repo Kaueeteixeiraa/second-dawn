@@ -1,0 +1,144 @@
+.stage--registration{padding-block:calc(var(--frame-inset) + 8px);padding-inline:calc(var(--frame-inset) + 10px)}
+.registration{
+ --reg:min(1vw,1.77778svh);
+ width:min(100%,84.5vw,1680px);
+ display:grid;grid-template-columns:minmax(0,.88fr) 1px minmax(0,1.12fr);
+ column-gap:clamp(22px,5vw,97px);align-items:center;
+}
+.registration-brand{--u:calc(var(--reg)*.79);min-width:0}
+.registration-brand .brand-tail{opacity:.66}
+.registration-brand .wordmark{margin-top:calc(var(--reg)*.4)}
+.registration-divider{
+ height:min(58vh,615px);width:1px;position:relative;align-self:center;
+ background:linear-gradient(0deg,transparent 0%,#b62c3a 40%,transparent 47%,transparent 53%,#b62c3a 60%,transparent 100%);
+}
+.registration-divider svg{
+ color:#f12b48;width:clamp(23px,2.4vw,46px);position:absolute;top:50%;left:50%;
+ transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px #d21b3955);animation:starlight 8s ease-in-out infinite;
+}
+.registration-divider::before,.registration-divider::after{
+ content:"";position:absolute;width:7px;height:7px;background:#dc2942;left:-3px;top:calc(50% - clamp(18px,1.85vw,36px));transform:rotate(45deg);
+ clip-path:polygon(50% 0,64% 37%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 37%);
+}
+.registration-divider::after{top:calc(50% + clamp(12px,1.42vw,28px))}
+.registration-body{min-width:0;animation-delay:55ms}
+.registration-heading{text-align:center;margin-bottom:calc(var(--reg)*1.52)}
+.registration-heading h1{
+ color:#ffe0b7;font:italic clamp(2.9rem,calc(var(--reg)*4.2),5.35rem)/.99 var(--italic);
+ white-space:nowrap;outline:none;display:flex;align-items:center;justify-content:center;gap:.33em;
+}
+.registration-heading h1::before,.registration-heading h1::after{
+ content:"";width:min(14%,100px);height:10px;flex:1 1 8%;max-width:100px;
+ background:linear-gradient(90deg,transparent,#c98f64 88%,#fce5c1);
+ clip-path:polygon(0 45%,82% 43%,90% 0,94% 34%,100% 50%,94% 66%,90% 100%,82% 56%,0 55%);
+}
+.registration-heading h1::after{transform:scaleX(-1)}
+.registration-heading p{
+ color:#f2d4ae;margin-top:calc(var(--reg)*.74);
+ font:italic clamp(1.18rem,calc(var(--reg)*1.78),2rem)/1.1 var(--italic);
+}
+.registration-form{display:grid;grid-template-columns:minmax(0,1fr)}
+.registration-fields{display:grid;gap:calc(var(--reg)*1.2)}
+.registration-field,.registration-terms{position:relative;min-width:0}
+.registration-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.registration-input{
+ min-height:48px;height:calc(var(--reg)*4.24);display:flex;align-items:center;position:relative;
+ 
+ border:1px solid transparent;border-radius:999px;
+ background:linear-gradient(112deg,#0a0203,#1e0507) padding-box,
+   linear-gradient(134deg,#f87765,#a91126 12%,#871125 42%,#dc2039 82%,#821627 99%) border-box;
+ padding-inline:calc(var(--reg)*1.7) calc(var(--reg)*1.07);
+ box-shadow:0 0 8px #59051e42;
+ transition:box-shadow .2s,border-color .2s;
+}
+.registration-input:focus-within{
+ border-color:#f25964;box-shadow:0 0 13px #9d16347a,inset 0 0 12px #9d163420;
+}
+.registration-input[data-invalid=true]{border-color:#f09396}
+.registration-input[data-valid=true]:not(:focus-within){border-color:#bd6f58}
+.registration-input input{
+ width:100%;height:100%;min-width:0;padding:0 calc(var(--reg)*1.5);border:0;outline:none;
+ border-radius:0;background:transparent;color:#ffecd6;caret-color:#ffb78b;
+ font:italic clamp(1.36rem,calc(var(--reg)*1.94),2.15rem)/1 var(--italic);
+}
+.registration-input input:focus-visible{outline:none}
+.registration-input input::placeholder{color:#efd0ac;opacity:1}
+.registration-input input:-webkit-autofill{
+ -webkit-text-fill-color:#ffecd6;box-shadow:inset 0 0 0 80px #170506;
+}
+.registration-input-icon{
+ display:flex;justify-content:center;align-items:center;flex:none;color:#f6d5ad;
+ width:calc(var(--reg)*4.48);height:48%;padding-right:calc(var(--reg)*1.07);border-right:1px solid #b867506e;
+ transition:color .2s;
+}
+.registration-input-icon svg,.registration-reveal svg{width:clamp(24px,calc(var(--reg)*2.27),45px);height:auto}
+.registration-input:focus-within .registration-input-icon{color:#fff1d8}
+.registration-reveal{
+ display:grid;place-items:center;flex:none;color:#ffdcb5;background:transparent;border:0;border-radius:50%;
+ width:44px;height:44px;padding:4px;
+}
+.registration-reveal svg{width:clamp(22px,calc(var(--reg)*2.13),42px)}
+.registration-reveal:hover{color:#fff2d7}
+.registration-reveal:focus-visible{outline-offset:0}
+.registration-error{
+ position:absolute;z-index:2;top:calc(100% + 1px);left:calc(var(--reg)*1.7);right:0;
+ font:400 clamp(.67rem,calc(var(--reg)*.82),.86rem)/1.08 var(--system);color:#ffc0c1;
+}
+.registration-terms{margin:calc(var(--reg)*1.55) calc(var(--reg)*.85) calc(var(--reg)*1.6)}
+.registration-terms-line{display:flex;align-items:center;gap:.62em;
+ font:italic clamp(1.04rem,calc(var(--reg)*1.52),1.68rem)/1.15 var(--italic);color:#f7dcb9;
+}
+.registration-terms-line input{
+ appearance:none;margin:0;flex:none;width:clamp(21px,calc(var(--reg)*1.8),35px);aspect-ratio:1;
+ background:#170306;border:1.5px solid #e38977;border-radius:4px;display:grid;place-items:center;cursor:pointer;
+}
+.registration-terms-line input::after{content:"";width:59%;height:59%;background:#ffe0b7;clip-path:polygon(8% 47%,28% 68%,82% 11%,98% 25%,29% 91%,0 61%);opacity:0}
+.registration-terms-line input:checked{background:#8f1127;color:white}
+.registration-terms-line input:checked::after{opacity:1}
+.registration-terms-line input[aria-invalid=true]{border-color:#ff9b9f}
+.registration-terms label{cursor:pointer}
+.registration-terms button:not(.text-action){
+ display:inline;background:none;border:0;color:#ff777b;font:inherit;line-height:inherit;padding:0;
+ text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ea5b66;
+}
+.registration-terms button:hover{color:#ffc3ae}
+.registration-terms .registration-error{top:calc(100% + 4px);left:0}
+.registration-buttons{display:grid;justify-items:center;gap:calc(var(--reg)*1.13)}
+.registration-buttons .portal-button{width:87%;height:calc(var(--reg)*5.58);font-size:clamp(1.7rem,calc(var(--reg)*2.77),3.05rem)}
+.registration-buttons .portal-button--secondary{width:65%;height:calc(var(--reg)*4.56);font-size:clamp(1.45rem,calc(var(--reg)*2.09),2.5rem)}
+.registration-status{
+ min-height:1.3em;text-align:center;color:#c7a29f;margin-top:calc(var(--reg)*.52);
+ font:400 clamp(.7rem,calc(var(--reg)*.78),.86rem)/1.3 var(--system);
+}
+.registration-status[data-outcome]{color:#ffe3ba}
+@media(max-width:900px){
+ .registration{width:min(100%,670px);grid-template-columns:1fr;gap:20px}
+ .registration-brand{--u:clamp(7px,2vw,10px);justify-self:center;width:min(380px,100%)}
+ .registration-divider{display:none}
+ .registration-heading h1{font-size:clamp(2.3rem,7vw,3.65rem)}
+ .registration-fields{gap:10px}
+ .registration-field[data-error=true]{padding-bottom:18px}
+ .registration-field[data-error=true] .registration-error{top:auto;bottom:0}
+ .registration-input-icon{width:40px;padding-right:9px}
+ .registration-input input{padding-inline:11px}
+ .registration-terms{margin:16px 8px 18px}
+ .registration-terms[data-error=true]{padding-bottom:16px}
+ .registration-terms .registration-error{top:auto;bottom:0}
+ .registration-buttons{gap:8px}
+ .registration-buttons .portal-button,.registration-buttons .portal-button--secondary{width:min(100%,460px);height:51px}
+}
+@media(max-height:620px) and (min-width:901px){
+ .registration-field[data-error=true],.registration-terms[data-error=true]{padding-bottom:15px}
+ .registration-field[data-error=true] .registration-error,.registration-terms[data-error=true] .registration-error{top:auto;bottom:1px}
+}
+.registration-buttons .portal-button[aria-busy=true] .portal-icon svg{visibility:hidden}
+.registration-buttons .portal-button[aria-busy=true] .portal-icon::after{
+ content:"";position:absolute;left:.6em;top:calc(50% - .3em);width:.6em;height:.6em;
+ border:1.5px solid #ffe6c666;border-top-color:#ffe6c6;border-radius:50%;
+ animation:registration-spin .75s linear infinite;
+}
+@keyframes registration-spin{to{transform:rotate(360deg)}}
+@media(min-width:901px){
+ .registration-brand{--u:calc(var(--reg)*.815);position:relative;top:calc(var(--reg)*-1.45)}
+ .registration-divider,.registration-body{position:relative;left:calc(var(--reg)*-1.7)}
+}

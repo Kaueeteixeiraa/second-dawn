@@ -1,0 +1,4 @@
+project_id = "second-dawn"
+
+[functions.username-login]
+verify_jwt = false

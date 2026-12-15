@@ -1,0 +1,26 @@
+.login-screen .registration-heading{margin-bottom:calc(var(--reg)*2.3)}
+.login-screen .registration-heading h1{font-size:clamp(3.1rem,calc(var(--reg)*4.57),5.6rem)}
+.login-screen .registration-heading p{margin-top:calc(var(--reg)*1.28)}
+.login-screen .registration-input{height:calc(var(--reg)*5.03)}
+.login-screen .registration-input input{font-size:clamp(1.4rem,calc(var(--reg)*2.14),2.5rem)}
+.login-screen .registration-terms-line{font-size:clamp(1.16rem,calc(var(--reg)*1.66),1.9rem)}
+.login-extras{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+ margin:calc(var(--reg)*1.65) calc(var(--reg)*.82) calc(var(--reg)*2.15)}
+.login-recover{appearance:none;background:none;border:0;border-radius:2px;color:#ff777b;cursor:pointer;
+ text-decoration:underline;text-decoration-color:#d84555;text-underline-offset:3px;font:italic clamp(1.13rem,calc(var(--reg)*1.66),1.9rem)/1.1 var(--italic);padding:4px 1px}
+.login-recover:hover{color:#ffb49d}
+.login-screen .registration-buttons{gap:calc(var(--reg)*1.25)}
+.login-screen .registration-buttons .portal-button{height:calc(var(--reg)*6.04);font-size:clamp(1.7rem,calc(var(--reg)*2.94),3.4rem)}
+.login-screen .registration-buttons .portal-button--secondary{height:calc(var(--reg)*4.75);font-size:clamp(1.45rem,calc(var(--reg)*2.15),2.7rem)}
+.login-arrival{margin:0 0 calc(var(--reg)*.8);padding:7px 12px;border-left:2px solid #f87983;color:#ffe1bb;background:#38101bd9;font:400 clamp(.83rem,1.07vw,1rem)/1.25 var(--system)}
+@media(max-width:900px){
+ .login-screen .registration-heading{margin-bottom:20px}
+ .login-screen .registration-heading h1{font-size:clamp(2.6rem,8vw,4rem)}
+ .login-extras{margin:14px 3px 18px;flex-wrap:wrap}
+ .login-screen .registration-buttons{gap:8px}
+ .login-screen .registration-buttons .portal-button{height:54px}
+ .login-screen .registration-buttons .portal-button--secondary{height:48px}
+}
+.login-screen .registration-terms button.login-recover{
+ font:italic clamp(1.13rem,calc(var(--reg)*1.66),1.9rem)/1.1 var(--italic);padding:4px 1px;
+}
