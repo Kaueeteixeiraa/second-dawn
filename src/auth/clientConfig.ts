@@ -3,6 +3,10 @@ export function takeEmailCallback(location:Location,history:History):EmailCallba
  const url=new URL(location.href),mode=url.searchParams.get('mode'),flow=url.searchParams.get('sd_flow');
  const kind=mode==='verifyEmail'?'confirm':mode==='resetPassword'?'recovery':flow==='confirm'?'confirm':flow==='recovery'?'recovery':null;
  if(!kind)return null;
+ if(kind==='recovery'&&flow==='recovery'&&!mode&&!url.searchParams.has('oobCode')&&!url.searchParams.has('error')){
+  url.searchParams.delete('sd_flow');url.hash='#entrar';history.replaceState(null,'',url);
+  return null;
+ }
  const code=url.searchParams.get('oobCode');
  // The hosted Firebase handler may have already applied the code before returning.
  const failed=kind==='recovery'&&!code || Boolean(url.searchParams.get('error'));

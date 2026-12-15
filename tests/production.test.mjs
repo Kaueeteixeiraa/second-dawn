@@ -18,3 +18,9 @@ test('confirmation code is scrubbed and Pages prefix preserved',()=>{
 test('missing password recovery code fails closed',()=>{
  assert.equal(run('https://example.github.io/second-dawn/?mode=resetPassword').parsed.failed,true);
 });
+
+test('return from Firebase-hosted reset goes to login without a fake expired-link error',()=>{
+ assert.deepEqual(run('https://example.github.io/second-dawn/?sd_flow=recovery'),{
+  parsed:null,replaced:'https://example.github.io/second-dawn/#entrar',
+ });
+});
