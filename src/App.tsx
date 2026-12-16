@@ -48,7 +48,7 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
   const change=useRef(false);
   useMobileKeyboard(postLogin==='none'&&(resetting||route!=='inicio'));
   useEffect(()=>{
-    if(change.current&&postLogin==='none'&&window.matchMedia(mobileLayoutQuery).matches)window.scrollTo(0,0);
+    if((change.current||postLogin!=='none')&&window.matchMedia(mobileLayoutQuery).matches)window.scrollTo(0,0);
   },[route,postLogin]);
   useEffect(()=>{
     const handle=()=>{change.current=true;setRoute(getRoute());};
