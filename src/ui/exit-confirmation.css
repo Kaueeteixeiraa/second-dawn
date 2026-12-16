@@ -8,6 +8,8 @@
   max-width:none;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding:calc(var(--exit-top) + clamp(25px,5.1dvh,58px)) clamp(17px,6vw,70px) calc(var(--exit-bottom) + clamp(25px,4.2dvh,48px));
   color:#ffe2bc;text-align:center;overflow:auto;overscroll-behavior:contain;
+  /* A modal in the top layer can reset the body’s selection behavior. */
+  -webkit-user-select:none;user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
 .exit-confirmation[open]{animation:exit-reveal .22s cubic-bezier(.16,.72,.35,1) both}
