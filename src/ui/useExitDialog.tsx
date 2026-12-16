@@ -1,25 +1,72 @@
-import { useRef,useState } from 'react';
-export function useExitDialog(onExit:()=>Promise<void>){
- const dialog=useRef<HTMLDialogElement>(null),lock=useRef(false);
- const [error,setError]=useState('');
- const [busy,setBusy]=useState(false);
- async function confirm(){
-  if(lock.current)return;
-  lock.current=true;setBusy(true);setError('');
-  try{await onExit();dialog.current?.close();}
-  catch{setError('Não foi possível encerrar a sessão. Você ainda está no jogo.');}
-  finally{lock.current=false;setBusy(false);}
- }
- return {
-  open:()=>{setError('');dialog.current?.showModal();},
-  exitDialog:<dialog ref={dialog} className="terms-dialog save-exit-dialog" aria-labelledby="save-exit-title" onCancel={e=>{if(busy)e.preventDefault();}}>
-      <h2 id="save-exit-title">Sair de Second Dawn?</h2>
-      <p>Você voltará à tela inicial. Suas histórias salvas não serão apagadas.</p>
-      {error&&<p role="alert" className="save-exit-error">{error}</p>}
-      <div className="save-exit-actions">
-        <button type="button" className="text-action" autoFocus disabled={busy} onClick={()=>dialog.current?.close()}>Cancelar</button>
-        <button type="button" className="save-exit-confirm" disabled={busy} onClick={confirm}>{busy?'Saindo…':'Sair'}</button>
-      </div>
-    </dialog>
- };
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { ExitConfirmationModal } from './ExitConfirmationModal';
+
+function onBackdrop(event: MouseEvent<HTMLDialogElement>) {
+  if (event.target !== event.currentTarget) return false;
+  const box = event.currentTarget.getBoundingClientRect();
+  return event.clientX < box.left || event.clientX > box.right ||
+    event.clientY < box.top || event.clientY > box.bottom;
+}
+
+export function useExitDialog(onExit: () => Promise<void>) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const lock = useRef(false);
+  const fromBackdrop = useRef(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  function dismiss() {
+    const node = dialog.current;
+    if (!node?.open || lock.current || closeTimer.current !== undefined) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.sdReduced === 'true') {
+      node.close();
+      return;
+    }
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = undefined;
+      node.close();
+      setClosing(false);
+    }, 165);
+  }
+
+  async function confirm() {
+    if (lock.current || closeTimer.current !== undefined) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await onExit();
+      dialog.current?.close();
+    } catch {
+      setError('Não foi possível encerrar a sessão. Você ainda está no jogo.');
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  return {
+    open: () => {
+      if (!dialog.current || dialog.current.open) return;
+      setError('');
+      setClosing(false);
+      fromBackdrop.current = false;
+      dialog.current.showModal();
+    },
+    exitDialog: <ExitConfirmationModal
+      ref={dialog} busy={busy} closing={closing} error={error}
+      onConfirm={() => void confirm()} onDismiss={dismiss}
+      onCancel={event => { event.preventDefault(); dismiss(); }}
+      onMouseDown={event => { fromBackdrop.current = onBackdrop(event); }}
+      onClick={event => {
+        if (fromBackdrop.current && onBackdrop(event)) dismiss();
+        fromBackdrop.current = false;
+      }}/>,
+  };
 }
