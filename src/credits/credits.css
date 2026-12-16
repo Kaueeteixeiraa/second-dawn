@@ -1,21 +1,83 @@
-.credits-content{align-items:center;min-width:0}
-.credits-card{width:min(100%,43rem);margin:clamp(1rem,4vh,3.3rem) auto 1rem;padding:clamp(1.3rem,4vw,3rem);text-align:center;color:#f5dcc1;background:linear-gradient(150deg,#2d0913e8,#150509f2 65%);border:1px solid #903748;border-radius:1.1rem;box-shadow:inset 0 0 0 4px #351019,0 10px 30px #0b0205ac}
-.credits-card h2{margin:.1em 0;font-size:clamp(2rem,5vw,3.4rem);font-weight:500;letter-spacing:.04em}
-.credits-ornament{display:flex;justify-content:center;color:#de6579}
-.credits-ornament svg{width:1.25rem;height:1.25rem}
-.credits-subtitle{margin:.3rem 0 1.5rem;color:#f2b69c;font-style:italic}
-.credits-card dl{margin:0 auto;max-width:29rem;display:grid;gap:.7rem}
-.credits-card dl>div{padding:.6rem .35rem;border-top:1px solid #783341}
-.credits-card dt{color:#e8b3ab;font-size:.98rem}
-.credits-card dd{margin:.25rem 0 0;font-size:1.33rem}
-.credits-thanks{margin:1.6rem 0 0;color:#f4c7ad;font-style:italic}
-
-@media(min-width:1024px) and (min-height:560px) and (orientation:landscape){
- .credits-content{display:grid;align-content:center;justify-items:center}
- .credits-content .save-page-heading{width:100%;margin-bottom:clamp(8px,1.4dvh,22px)}
- .credits-card{margin:0 auto;width:min(68%,43rem);padding:clamp(16px,3.7dvh,44px)}
- .credits-card h2{font-size:clamp(2rem,5.4dvh,3.55rem)}
- .credits-subtitle{margin:.25rem 0 clamp(10px,2dvh,18px)}
- .credits-card dl{gap:clamp(3px,.8dvh,12px)}
- .credits-thanks{margin:clamp(10px,2.4dvh,25px) 0 0}
+.credits-content{
+  --credit-gap:clamp(9px,1.65dvh,19px);
+  --credit-text:clamp(.94rem,2.12dvh,1.43rem);
+  --credit-title:clamp(1.23rem,2.94dvh,2.08rem);
+  --credit-pad:clamp(11px,1.8dvh,23px);
+  min-width:0;display:grid;gap:var(--credit-gap);color:#f4ddc3;
+  font:italic var(--credit-text)/1.25 var(--italic);
+}
+.credits-content .save-page-heading{margin-bottom:0}
+.credits-content .save-divider{width:85%;height:clamp(15px,2.4dvh,29px);margin-top:clamp(4px,1.1dvh,14px)}
+.credits-panel{
+  --credit-cut:clamp(8px,1.36dvh,16px);
+  --credit-shape:polygon(var(--credit-cut) 0,calc(100% - var(--credit-cut)) 0,100% var(--credit-cut),100% calc(100% - var(--credit-cut)),calc(100% - var(--credit-cut)) 100%,var(--credit-cut) 100%,0 calc(100% - var(--credit-cut)),0 var(--credit-cut));
+  position:relative;isolation:isolate;min-width:0;
+}
+.credits-panel::before,.credits-panel::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;clip-path:var(--credit-shape);
+}
+.credits-panel::before{inset:0;background:linear-gradient(146deg,#a34c45,#671021 34%,#452028 54%,#a02a3c 81%,#56111f)}
+.credits-panel::after{
+  inset:1px;background:radial-gradient(ellipse at 13% 12%,#26080e 0,transparent 50%),linear-gradient(150deg,#120608,#090406 62%,#16060b);
+  box-shadow:inset 0 0 0 1px #58122563;
+}
+.credits-panel h2{margin:0 0 .27em;color:#ffe3be;font:italic var(--credit-title)/1.06 var(--italic)}
+.credits-panel p{margin:0}
+.credits-panel p+p{margin-top:.15em}
+.credits-about{
+  display:grid;grid-template-columns:clamp(95px,23%,260px) minmax(0,1fr);align-items:center;
+  gap:clamp(12px,1.7vw,28px);padding:var(--credit-pad) clamp(14px,2vw,31px) var(--credit-pad) 9px;
+}
+.credits-about h2,.credits-thanks h2{font-size:calc(var(--credit-title)*1.12)}
+.credits-about-copy{position:relative;z-index:1;padding-right:clamp(8px,4vw,70px)}
+.credits-rose{
+  width:100%;height:clamp(80px,13.2dvh,149px);overflow:visible;
+  filter:drop-shadow(0 0 8px #870e28a6);animation:credits-rose-light 8s ease-in-out infinite alternate;
+}
+.credits-arc{
+  position:absolute;right:clamp(9px,1vw,18px);top:3px;width:clamp(66px,10vw,157px);
+  height:95%;color:#b41633;opacity:.55;pointer-events:none;
+  animation:credits-ornament-light 13s ease-in-out infinite alternate;
+}
+.credits-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--credit-gap) clamp(14px,2.4vw,40px)}
+.credits-role{
+  display:grid;grid-template-columns:clamp(33px,4.6vw,74px) minmax(0,1fr);align-items:start;
+  gap:clamp(12px,1.35vw,25px);padding:var(--credit-pad) clamp(13px,1.7vw,31px);
+  transition:filter .22s ease;
+}
+.credits-role:hover{filter:brightness(1.12)}
+.credits-role-icon{width:100%;max-width:65px;color:#f6c693;filter:drop-shadow(0 0 5px #e4455260)}
+.credits-role .credits-team-name{color:#dfba91;margin-bottom:.48em}
+.credits-thanks{text-align:center;padding:var(--credit-pad) clamp(10px,9vw,145px)}
+.credits-thanks h2{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.15vw,19px);margin-bottom:.48em}
+.credits-thanks h2::before,.credits-thanks h2::after{
+  content:"";flex:0 1 13%;height:9px;background:linear-gradient(90deg,transparent,#ad5b45 70%,#ffca99);
+  clip-path:polygon(0 47%,80% 43%,88% 0,92% 36%,100% 50%,92% 65%,88% 100%,80% 57%,0 53%);
+}
+.credits-thanks h2::after{transform:scaleX(-1)}
+.credits-floral{position:absolute;bottom:4px;width:clamp(52px,9vw,144px);max-height:88%;pointer-events:none;opacity:.82}
+.credits-floral--left{left:12px}
+.credits-floral--right{right:12px;transform:scaleX(-1)}
+@keyframes credits-rose-light{from{opacity:.86}to{opacity:1}}
+@keyframes credits-ornament-light{from{opacity:.46}to{opacity:.71}}
+@media(max-width:620px){
+  .credits-team{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+  .credits-about{grid-template-columns:minmax(0,1fr);padding:var(--credit-pad);gap:4px}
+  .credits-about-copy{padding-right:0}
+  .credits-rose{width:145px}
+  .credits-thanks{padding-inline:16px}
+  .credits-floral{opacity:.35}
+}
+@media(prefers-reduced-motion:reduce){
+  .credits-rose,.credits-arc,.credits-role{animation:none;transition:none}
+}
+html[data-sd-reduced=true] :is(.credits-rose,.credits-arc,.credits-role){animation:none;transition:none}
+/* A short desktop viewport can lose height to browser chrome. */
+@media(min-width:1024px) and (max-height:690px) and (orientation:landscape){
+  .credits-content{--credit-gap:8px;--credit-pad:8px;--credit-text:.91rem;--credit-title:1.19rem}
+  .credits-content .save-page-heading h1{font-size:clamp(2.3rem,6.8dvh,3rem)}
+  .credits-content .save-page-heading p{margin-top:5px;font-size:1.05rem}
+  .credits-content .save-divider{margin-top:3px}
+  .credits-rose{height:69px}
+  .credits-role-icon{max-width:46px}
 }
