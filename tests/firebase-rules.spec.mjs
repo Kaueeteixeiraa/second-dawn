@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,writeBatch,serverTimestamp,updateDoc} from 'firebase/firestore';
+import {doc,getDoc,deleteDoc,setDoc,writeBatch,serverTimestamp,updateDoc} from 'firebase/firestore';
 test('enforces canonical unique claims and verified ownership against Firestore emulator',async()=>{
  const env=await initializeTestEnvironment({projectId:'demo-second-dawn',firestore:{rules:readFileSync('firestore.rules','utf8')}});
  try{
@@ -42,5 +42,18 @@ test('enforces canonical unique claims and verified ownership against Firestore 
   await assertFails(updateDoc(doc(b,'users/alice/saves/save-01'),{storyName:'Outra'}));
   await assertSucceeds(updateDoc(doc(aVerified,'users/alice/saves/save-01'),{storyName:'Nova',updatedAt:serverTimestamp(),revision:2}));
   assert.equal((await getDoc(doc(aVerified,'users/alice/saves/save-02'))).data().storyName,'Outra história');
+  const target='users/alice/saves/save-01';
+  await assertSucceeds(setDoc(doc(b,'users/bob/saves/save-01'),{...row,storyName:'História do Bob'}));
+  await assertFails(deleteDoc(doc(b,target)));
+  await assertFails(deleteDoc(doc(a,target)));
+  await assertFails(deleteDoc(doc(anon,target)));
+  await assertFails(deleteDoc(doc(aVerified,'users/alice')));
+  await assertFails(deleteDoc(doc(aVerified,'users/alice/saves/save-11')));
+  await assertSucceeds(deleteDoc(doc(aVerified,target)));
+  assert.equal((await getDoc(doc(aVerified,target))).exists(),false);
+  assert.equal((await getDoc(doc(aVerified,'users/alice/saves/save-02'))).data().storyName,'Outra história');
+  assert.equal((await getDoc(doc(b,'users/bob/saves/save-01'))).data().storyName,'História do Bob');
+  assert.equal((await getDoc(doc(aVerified,'users/alice'))).exists(),true);
+
  }finally{await env.cleanup();}
 });

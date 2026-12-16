@@ -68,9 +68,9 @@
 .save-slot-surface::after{content:"";inset:1px;background:linear-gradient(116deg,#180507,#210508 67%,#160405)}
 .save-slot:hover,.save-slot:focus-visible{transform:translateY(-2px);filter:drop-shadow(0 0 8px #ae16339e)}
 .save-slot:active{transform:translateY(1px)}
-.save-slot[aria-pressed=true]{filter:drop-shadow(0 0 8px #d4214592)}
-.save-slot[aria-pressed=true] .save-slot-surface{background:linear-gradient(169deg,#ffd0a0,#ed3450 35%,#a70b28 60%,#ff876a)}
-.save-slot[aria-pressed=true] .save-slot-surface::after{background:linear-gradient(129deg,#390a16,#28070e 68%,#1d0609)}
+.save-slot[aria-expanded=true]{filter:drop-shadow(0 0 8px #d4214592)}
+.save-slot[aria-expanded=true] .save-slot-surface{background:linear-gradient(169deg,#ffd0a0,#ed3450 35%,#a70b28 60%,#ff876a)}
+.save-slot[aria-expanded=true] .save-slot-surface::after{background:linear-gradient(129deg,#390a16,#28070e 68%,#1d0609)}
 .save-thumbnail{
   height:100%;position:relative;overflow:hidden;
   clip-path:polygon(8% 0,92% 0,100% 12%,100% 88%,92% 100%,8% 100%,0 88%,0 12%);

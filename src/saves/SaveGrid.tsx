@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from 'react';
 import { Diamond } from '../ui/Atmosphere';
 import { slotLabel } from './repository';
 import type { SaveSlotModel, SlotId } from './repository';
@@ -11,9 +12,9 @@ function SaveThumbnail({url}:{url?:string}){
     {url&&<img src={url} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true;}}/>}
   </span>;
 }
-function SaveSlot({slot,selected,onSelect}:{slot:SaveSlotModel;selected:boolean;onSelect:()=>void}){
+function SaveSlot({slot,selected,onSelect}:{slot:SaveSlotModel;selected:boolean;onSelect:MouseEventHandler<HTMLButtonElement>}){
   const campaign=slot.campaign,id=slotLabel(slot.id),savedAt=campaign&&formatted(campaign.updatedAt);
-  return <button type="button" className="save-slot" aria-pressed={selected} data-slot={slot.id} data-filled={!!campaign}
+  return <button type="button" className="save-slot" aria-haspopup="dialog" aria-expanded={selected} data-slot={slot.id} data-filled={!!campaign}
     aria-label={campaign?`${id}: ${campaign.storyName}, ${campaign.character.name}`:`${id}: Vazio`} onClick={onSelect}>
     <span className="save-slot-surface" aria-hidden="true"/>
     <SaveThumbnail url={campaign?.thumbnailUrl}/>
@@ -27,8 +28,8 @@ function SaveSlot({slot,selected,onSelect}:{slot:SaveSlotModel;selected:boolean;
     <span className="save-slot-icon"><SaveIcon icon={campaign?'continue':'plus'}/></span>
   </button>;
 }
-export function SaveGrid({slots,selected,onSelect}:{slots:SaveSlotModel[];selected:SlotId|null;onSelect:(slot:SaveSlotModel)=>void}){
+export function SaveGrid({slots,selected,onSelect}:{slots:SaveSlotModel[];selected:SlotId|null;onSelect:(slot:SaveSlotModel,button:HTMLButtonElement)=>void}){
   return <div className="save-grid" aria-label="Dez espaços para histórias">
-    {slots.map(slot=><SaveSlot key={slot.id} slot={slot} selected={slot.id===selected} onSelect={()=>onSelect(slot)}/>)}
+    {slots.map(slot=><SaveSlot key={slot.id} slot={slot} selected={slot.id===selected} onSelect={event=>onSelect(slot,event.currentTarget)}/>)}
   </div>;
 }

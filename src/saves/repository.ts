@@ -14,7 +14,10 @@ export type Campaign = {
 };
 export type SaveRecord=Campaign&{slotId:SlotId;revision:number};
 export type SaveSlotModel={id:SlotId;campaign:SaveRecord|null};
+export type SaveVersion=Pick<SaveRecord,'revision'|'updatedAt'>;
+export const sameSaveVersion=(a:SaveVersion,b:SaveVersion)=>a.revision===b.revision&&a.updatedAt===b.updatedAt;
 export interface SaveRepository {
+  remove:(id:SlotId,expected:SaveVersion)=>Promise<void>;
   list:()=>Promise<ReadonlyArray<SaveRecord>>;
   load:(id:SlotId)=>Promise<SaveRecord|null>;
   create:(id:SlotId,campaign:Campaign)=>Promise<SaveRecord>;
@@ -39,6 +42,13 @@ export function createSessionSaveRepository():SaveRepository {
       if(slots.has(id))throw new Error('Este slot já contém uma história.');
       const added=structuredClone({...campaign,slotId:id,revision:1});
       slots.set(id,added);return structuredClone(added);
+    },
+    async remove(id,expected){
+      check(id);
+      const existing=slots.get(id);
+      if(!existing)return;
+      if(!sameSaveVersion(existing,expected))throw new Error('O save foi alterado.');
+      slots.delete(id);
     },
     async update(id,expectedRevision,campaign){
       check(id);

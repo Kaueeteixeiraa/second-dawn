@@ -35,3 +35,15 @@ test('new and existing campaigns stay independent, including nested data and rev
  assert.equal(second.revision,1);
  assert.equal((await createSessionSaveRepository().list()).length,0);
 });
+test('removing a save leaves the other nine and does not remove a changed revision',async()=>{
+ const saves=createSessionSaveRepository();
+ for(const id of SLOT_IDS)await saves.create(id,campaign(id,'abrir',4));
+ const expected=await saves.load('save-04');
+ const next=await saves.update('save-04',expected.revision,campaign('alterado','sair',2));
+ await assert.rejects(()=>saves.remove('save-04',expected),/alterado/);
+ await assert.rejects(()=>saves.remove('save-11',next),/inválido/);
+ await saves.remove('save-04',next);
+ await saves.remove('save-04',next);
+ assert.equal(await saves.load('save-04'),null);
+ assert.deepEqual((await saves.list()).map(r=>r.slotId),SLOT_IDS.filter(id=>id!=='save-04'));
+});

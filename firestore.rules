@@ -51,6 +51,7 @@ service cloud.firestore {
     allow get,list: if verified(uid);
     allow create: if verified(uid) && save(id,request.resource.data)
       && dateCreated(request.resource.data) && request.resource.data.revision == 1;
+    allow delete: if verified(uid) && slot(id,resource.data.slotNumber);
     allow update: if verified(uid) && save(id,request.resource.data)
       && request.resource.data.createdAt == resource.data.createdAt
       && request.resource.data.revision == resource.data.revision + 1;

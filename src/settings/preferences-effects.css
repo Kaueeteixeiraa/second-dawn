@@ -17,7 +17,7 @@ html[data-sd-light=true] .atmosphere .mist{animation-duration:82s;will-change:au
 html[data-sd-light=true] :is(.mist--echo,.mist--deep){display:none}
 html[data-sd-quality=medium] .mist--deep{display:none}
 html[data-sd-fps="30"] :is(.portal-glint,.frame-line::after,.magic-wisp){animation:none!important}
-html[data-sd-glow=false] :is(.portal-button,.portal-button:hover,.magic-arc,.save-divider,.save-slot,.save-slot:hover,.save-slot[aria-pressed=true],.registration-divider svg,.save-thumbnail svg){filter:none!important}
+html[data-sd-glow=false] :is(.portal-button,.portal-button:hover,.magic-arc,.save-divider,.save-slot,.save-slot:hover,.save-slot[aria-expanded=true],.registration-divider svg,.save-thumbnail svg){filter:none!important}
 html[data-sd-glow=false] :is(.loading-progress-fill,.loading-progress-fill::after,.settings-toggle span,.settings-slider input){box-shadow:none!important}
 html[data-sd-particles=false] .magic-stars{display:none}
 html[data-sd-reduced=true] :is(.enter-view,.frame-jewel,.brand-star,.flourish-jewel,.frame-line::after,.portal-glint,.magic-outer,.magic-middle,.magic-orbit,.magic-core,.magic-smoke,.magic-wisp,.magic-spark,.save-castle-luminance){animation:none!important;transition:none!important}

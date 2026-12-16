@@ -113,7 +113,7 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
         : resetting ? <ResetPassword service={service} onExit={message=>{setResetting(false);setLoginNotice(message??'');navigate('entrar');}}/>
         : postLogin==='settings' ? <SettingsPage prefs={prefs} onApply={apply} onBack={()=>setPostLogin('saves')} onCredits={()=>setPostLogin('credits')} onExit={exitSession}/>
         : postLogin==='credits' ? <CreditsPage onSaves={()=>setPostLogin('saves')} onSettings={()=>setPostLogin('settings')} onExit={exitSession}/>
-        : postLogin==='saves' ? <SavePage {...saves} repository={repository} initialRecords={initialSaves??undefined} onExit={exitSession} onSettings={()=>setPostLogin('settings')} onCredits={()=>setPostLogin('credits')}/>
+        : postLogin==='saves' ? <SavePage {...saves} repository={repository} initialRecords={initialSaves??undefined} onSaveRemoved={slot=>setInitialSaves(current=>current?.filter(row=>row.slotId!==slot)??null)} onExit={exitSession} onSettings={()=>setPostLogin('settings')} onCredits={()=>setPostLogin('credits')}/>
         : postLogin==='loading' ? <LoadingScreen onComplete={()=>setPortalDone(true)}/>
         : route==='inicio'
         ? <section className="home enter-view">

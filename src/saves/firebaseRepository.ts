@@ -1,6 +1,6 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import type { Firestore, Timestamp } from 'firebase/firestore';
-import { SLOT_IDS } from './repository';
+import { SLOT_IDS, sameSaveVersion } from './repository';
 import type { Campaign,SaveRecord,SaveRepository,SlotId } from './repository';
 type SaveRow={slotNumber:number;storyName:string;characterName:string;chapterId:string;sceneId:string;gameState:unknown;thumbnailUrl:string|null;updatedAt:Timestamp;revision:number};
 type Obj=Record<string,unknown>;
@@ -38,6 +38,17 @@ export function playerSaveRepository(db:Firestore,uid:string):SaveRepository{
  return {
   async list(){return (await getDocsFromServer(saves)).docs.map(entry=>fromRow(entry.data() as SaveRow));},
   load,
+  async remove(id,expected){
+   const ref=getRef(id);
+   // Transactions require a connection and recheck the document if it changes.
+   await runTransaction(db,async tx=>{
+    const before=await tx.get(ref);
+    if(!before.exists())return;
+    const current=fromRow(before.data() as SaveRow);
+    if(!sameSaveVersion(current,expected))throw new Error('O save foi alterado.');
+    tx.delete(ref);
+   });
+  },
   async create(id,c){
    const ref=getRef(id);
    await runTransaction(db,async tx=>{
