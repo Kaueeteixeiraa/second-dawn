@@ -51,7 +51,7 @@ export function SavePage({repository,initialRecords,onNewStory,onContinue,onSave
   }
   function create(slot:SaveSlotModel){
     dismiss();
-    if(slot.campaign)return;
+    if(slot.campaign&&slot.campaign.creatorStatus!=='draft')return;
     if(onNewStory)onNewStory(slot.id);
     else setNotice(`${slotLabel(slot.id)} selecionado. A criação de personagem estará disponível em breve.`);
   }

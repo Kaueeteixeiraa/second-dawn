@@ -29,3 +29,7 @@ React 19, TypeScript 5.9 e Vite 7. O GitHub Pages serve o site, incluindo a arte
 ## Limites
 
 Mantenha o [Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans), monitore as [cotas de autenticação](https://firebase.google.com/docs/auth/limits) e [Firestore](https://firebase.google.com/docs/firestore/pricing). Não use Blaze, Cloud Functions, Cloud Run ou Firebase App Hosting nesta versão.
+
+## Criador de personagem
+
+Abra um save vazio e selecione **Criar Personagem**. **Salvar Visual** mantém um rascunho no mesmo slot; depois use **Editar Personagem**. **Confirmar Personagem** ocupa o slot e o protege contra sobrescrita, sem iniciar capítulos. Consulte [arquitetura e testes do criador](docs/criador-de-personagem.md). Publique as regras do Firestore antes de atualizar o site.

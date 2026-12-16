@@ -55,5 +55,25 @@ test('enforces canonical unique claims and verified ownership against Firestore 
   assert.equal((await getDoc(doc(b,'users/bob/saves/save-01'))).data().storyName,'História do Bob');
   assert.equal((await getDoc(doc(aVerified,'users/alice'))).exists(),true);
 
+  const appearance={
+    version:1,body:1,pose:2,hair:0,eyes:3,nose:0,mouth:1,horns:2,tail:2,outfit:6,pupils:0,
+    skin:'#f6c3b8',hairColor:'#ffc6d4',eyeColor:'#ffc052',hornColor:'#98223e',tailColor:'#a81e38',main:'#641129',trim:'#eac078',
+    a0:null,a1:null,a2:'#e9bb73',a3:null,a4:null,a5:null,a6:null,a7:null,a8:null,a9:null,
+  };
+  const characterState={chapterTitle:'História não iniciada',appearance,choices:{},relationships:{},inventory:{},progress:{}};
+  const draft={...row,slotNumber:8,characterName:'',chapterId:'antes-da-historia',sceneId:'protagonista',gameState:characterState,creatorStatus:'draft'};
+  const draftPath='users/alice/saves/save-08', draftRef=doc(aVerified,draftPath);
+  await assertFails(setDoc(doc(b,draftPath),draft));
+  await assertFails(setDoc(draftRef,{...draft,gameState:{...characterState,appearance:{...appearance,pose:10}}}));
+  await assertFails(setDoc(draftRef,{...draft,gameState:{...characterState,appearance:{...appearance,a9:'#ffffff'}}}));
+  await assertSucceeds(setDoc(draftRef,draft));
+  await assertFails(updateDoc(draftRef,{creatorStatus:'ready',characterName:'A',revision:2,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(draftRef,{creatorStatus:'ready',characterName:'<svg>',revision:2,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(doc(b,draftPath),{creatorStatus:'ready',characterName:'Luna',revision:2,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(draftRef,{creatorStatus:'ready',characterName:'Éva D’Ávila',revision:2,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(draftRef,{creatorStatus:'draft',revision:3,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(draftRef,{characterName:'Outra',revision:3,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(draftRef,{'gameState.appearance.hair':7,revision:3,updatedAt:serverTimestamp()}));
+  assert.equal((await getDoc(draftRef)).data().characterName,'Éva D’Ávila');
  }finally{await env.cleanup();}
 });

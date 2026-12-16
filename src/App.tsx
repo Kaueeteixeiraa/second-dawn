@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Atmosphere, Frame } from './ui/Atmosphere';
 import { Brand } from './ui/Brand';
 import { PortalButton } from './ui/PortalButton';
@@ -13,7 +13,7 @@ import { SettingsPage } from './settings/SettingsPage';
 import { usePreferences } from './settings/usePreferences';
 import { SavePage } from './saves/SavePage';
 import type { SavePageProps } from './saves/SavePage';
-import type { SaveRecord, SaveRepository } from './saves/repository';
+import type { SaveRecord, SaveRepository, SlotId } from './saves/repository';
 import type { EmailCallback } from './auth/clientConfig';
 import { ResetPassword } from './auth/ResetPassword';
 import { CreditsPage } from './credits/CreditsPage';
@@ -21,6 +21,8 @@ import { LoadingScreen } from './loading/LoadingScreen';
 import { mobileLayoutQuery, useMobileKeyboard } from './ui/useMobileKeyboard';
 import './styles.css';
 import './mobile.css';
+
+const CreatorPage=lazy(()=>import('./creator/CreatorPage'));
 
 type Route = 'inicio' | AuthScreen;
 const routes = new Set(['entrar','criar-conta','recuperar']);
@@ -33,7 +35,8 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
  repositoryFor?:(userId:string)=>SaveRepository;emailCallback?:EmailCallback|null;
 }={}) {
   const [route,setRoute]=useState(getRoute);
-  const [postLogin,setPostLogin]=useState<'none'|'loading'|'saves'|'settings'|'credits'>('none');
+  const [postLogin,setPostLogin]=useState<'none'|'loading'|'saves'|'settings'|'credits'|'creator'>('none');
+  const [creatorSlot,setCreatorSlot]=useState<SlotId|null>(null);
   const {prefs,apply}=usePreferences();
   const [userId,setUserId]=useState<string|null>(null);
   const [initializing,setInitializing]=useState(Boolean(service.restoreSession));
@@ -57,7 +60,7 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
   },[]);
   useEffect(()=>{
     let active=true;
-    const reset=()=>{if(active){setUserId(null);setPostLogin('none');setArrival(null);setInitialSaves(null);}};
+    const reset=()=>{if(active){setUserId(null);setPostLogin('none');setArrival(null);setInitialSaves(null);setCreatorSlot(null);}};
     const unsubscribe=service.onSessionEnded?.(reset);
     async function load(){
       try{
@@ -104,16 +107,25 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
     const result=await service.signOut();
     if(result.status!=='success')throw new Error('Não foi possível encerrar a sessão.');
     navigate('inicio');
-    setPostLogin('none');setUserId(null);setInitialSaves(null);
+    setPostLogin('none');setUserId(null);setInitialSaves(null);setCreatorSlot(null);
+  }
+  function openCreator(slot:SlotId){
+    if(saves?.onNewStory){saves.onNewStory(slot);return;}
+    if(repository){setCreatorSlot(slot);setPostLogin('creator');}
+  }
+  function closeCreator(saved?:SaveRecord){
+    setInitialSaves(current=>saved&&current?[...current.filter(row=>row.slotId!==saved.slotId),saved]:null);
+    setCreatorSlot(null);setPostLogin('saves');
   }
   return <>
     <Atmosphere/><Frame/>
-    <main className={'stage'+(resetting?' stage--registration':(postLogin==='saves'||postLogin==='settings'||postLogin==='credits')?' stage--saves':postLogin==='loading'?' stage--loading':route==='inicio'?' stage--home':(route==='criar-conta'||route==='entrar')?' stage--registration':' stage--auth')}>
+    <main className={'stage'+(resetting?' stage--registration':(postLogin==='saves'||postLogin==='settings'||postLogin==='credits')?' stage--saves':postLogin==='creator'?' stage--creator':postLogin==='loading'?' stage--loading':route==='inicio'?' stage--home':(route==='criar-conta'||route==='entrar')?' stage--registration':' stage--auth')}>
       {initializing ? <p role="status">Verificando sua sessão…</p>
         : resetting ? <ResetPassword service={service} onExit={message=>{setResetting(false);setLoginNotice(message??'');navigate('entrar');}}/>
         : postLogin==='settings' ? <SettingsPage prefs={prefs} onApply={apply} onBack={()=>setPostLogin('saves')} onCredits={()=>setPostLogin('credits')} onExit={exitSession}/>
         : postLogin==='credits' ? <CreditsPage onSaves={()=>setPostLogin('saves')} onSettings={()=>setPostLogin('settings')} onExit={exitSession}/>
-        : postLogin==='saves' ? <SavePage {...saves} repository={repository} initialRecords={initialSaves??undefined} onSaveRemoved={slot=>setInitialSaves(current=>current?.filter(row=>row.slotId!==slot)??null)} onExit={exitSession} onSettings={()=>setPostLogin('settings')} onCredits={()=>setPostLogin('credits')}/>
+        : postLogin==='saves' ? <SavePage {...saves} repository={repository} onNewStory={repository||saves?.onNewStory?openCreator:undefined} initialRecords={initialSaves??undefined} onSaveRemoved={slot=>setInitialSaves(current=>current?.filter(row=>row.slotId!==slot)??null)} onExit={exitSession} onSettings={()=>setPostLogin('settings')} onCredits={()=>setPostLogin('credits')}/>
+        : postLogin==='creator'&&creatorSlot&&repository ? <Suspense fallback={<p role="status">Abrindo o ateliê…</p>}><CreatorPage key={creatorSlot} slot={creatorSlot} repository={repository} onBack={closeCreator}/></Suspense>
         : postLogin==='loading' ? <LoadingScreen onComplete={()=>setPortalDone(true)}/>
         : route==='inicio'
         ? <section className="home enter-view">

@@ -62,6 +62,6 @@ export function SaveSlotInteraction({slot,onDismiss,onCreate,onContinue,onDelete
   return confirming
     ? <DeleteSaveConfirmationModal {...shared} busy={busy} error={error}
         onBack={goBack} onConfirm={()=>void remove()}/>
-    : <SaveActionModal {...shared} occupied={Boolean(slot.campaign)} onBack={goBack} onCreate={()=>close(onCreate)}
+    : <SaveActionModal {...shared} occupied={Boolean(slot.campaign)&&slot.campaign?.creatorStatus!=='draft'} draft={slot.campaign?.creatorStatus==='draft'} ready={slot.campaign?.creatorStatus==='ready'} onBack={goBack} onCreate={()=>close(onCreate)}
         onContinue={()=>close(onContinue)} onDelete={()=>close(()=>setConfirming(true))}/>;
 }

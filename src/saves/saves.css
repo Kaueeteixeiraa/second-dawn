@@ -134,3 +134,5 @@
  .save-rose{width:clamp(76px,8vw,150px);left:0;bottom:1%;opacity:.42}
  .save-content{padding-top:0}
 }
+
+.save-thumbnail .save-avatar{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px)}

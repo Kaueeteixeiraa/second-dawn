@@ -1,8 +1,8 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import type { Firestore, Timestamp } from 'firebase/firestore';
-import { SLOT_IDS, sameSaveVersion } from './repository';
-import type { Campaign,SaveRecord,SaveRepository,SlotId } from './repository';
-type SaveRow={slotNumber:number;storyName:string;characterName:string;chapterId:string;sceneId:string;gameState:unknown;thumbnailUrl:string|null;updatedAt:Timestamp;revision:number};
+import { SLOT_IDS, sameSaveVersion, assertCharacterSlot, characterCampaign } from './repository';
+import type { Campaign,CharacterStatus,SaveRecord,SaveRepository,SlotId } from './repository';
+type SaveRow={slotNumber:number;storyName:string;characterName:string;chapterId:string;sceneId:string;gameState:unknown;thumbnailUrl:string|null;updatedAt:Timestamp;revision:number;creatorStatus?:CharacterStatus};
 type Obj=Record<string,unknown>;
 const object=(x:unknown):Obj=>x&&typeof x==='object'&&!Array.isArray(x)?x as Obj:{};
 const only=<T>(input:unknown,check:(value:unknown)=>value is T):Record<string,T>=>Object.fromEntries(
@@ -16,7 +16,7 @@ function fromRow(row:SaveRow):SaveRecord{
    const value=object(input);
    return typeof value.status==='string'&&typeof value.affinity==='number'?[[key,{status:value.status,affinity:value.affinity}] as const]:[];
  });
- return {slotId,revision:row.revision,storyName:row.storyName,character:{name:row.characterName,appearance:only(state.appearance,atom)},
+ return {slotId,creatorStatus:row.creatorStatus,revision:row.revision,storyName:row.storyName,character:{name:row.characterName,appearance:only(state.appearance,atom)},
   chapter:{id:row.chapterId,title:typeof state.chapterTitle==='string'?state.chapterTitle:row.chapterId,sceneId:row.sceneId},
   choices:only(state.choices,(x):x is string=>typeof x==='string'),relationships:Object.fromEntries(parsedRelationships),
   inventory:only(state.inventory,(x):x is number=>typeof x==='number'&&Number.isFinite(x)),progress:only(state.progress,atom),
@@ -57,11 +57,23 @@ export function playerSaveRepository(db:Firestore,uid:string):SaveRepository{
    });
    const saved=await load(id);if(!saved)throw new Error('O save não está disponível.');return saved;
   },
+  async saveCharacter(id,expected,input){
+   const ref=getRef(id);
+   await runTransaction(db,async tx=>{
+    const before=await tx.get(ref);
+    const existing=before.exists()?fromRow(before.data() as SaveRow):null;
+    assertCharacterSlot(existing,expected);
+    const next={...payload(id,characterCampaign(input)),creatorStatus:input.status,revision:(existing?.revision??0)+1};
+    if(existing)tx.update(ref,next);
+    else tx.set(ref,{...next,createdAt:serverTimestamp()});
+   });
+   const saved=await load(id);if(!saved)throw new Error('Não foi possível confirmar o salvamento.');return saved;
+  },
   async update(id,revision,c){
    const ref=getRef(id);
    await runTransaction(db,async tx=>{
     const before=await tx.get(ref);
-    if(before.data()?.revision!==revision)throw new Error('O save foi alterado. Abra a versão mais recente.');
+    if(before.data()?.revision!==revision||before.data()?.creatorStatus==='draft')throw new Error('O save foi alterado. Abra a versão mais recente.');
     tx.update(ref,{...payload(id,c),revision:revision+1});
    });
    const saved=await load(id);if(!saved)throw new Error('O save não está disponível.');return saved;

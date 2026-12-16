@@ -48,14 +48,14 @@ function SlotButton({icon,variant,children,...props}:ButtonProps){
 
 type CommonProps=Omit<FrameProps,'title'|'description'|'children'>&{label:string};
 
-export function SaveActionModal({label,occupied,onCreate,onDelete,onBack,onContinue,closing,...dialog}:CommonProps&{
-  occupied:boolean;onCreate:()=>void;onContinue:()=>void;onDelete:()=>void;onBack:()=>void;
+export function SaveActionModal({label,occupied,draft,ready,onCreate,onDelete,onBack,onContinue,closing,...dialog}:CommonProps&{
+  occupied:boolean;draft:boolean;ready:boolean;onCreate:()=>void;onContinue:()=>void;onDelete:()=>void;onBack:()=>void;
 }){
   return <SaveDialogFrame {...dialog} title={label} closing={closing}
-    description={<>{occupied?'Este slot contém uma história.':'Este slot está vazio.'}<br/>O que você deseja fazer?</>}>
+    description={<>{ready?'Personagem confirmada. A história ainda não começou.':occupied?'Este slot contém uma história.':draft?'Este slot contém um visual em rascunho.':'Este slot está vazio.'}<br/>O que você deseja fazer?</>}>
     <div className="slot-dialog-actions">
       {occupied ? <SlotButton icon="continue" variant="primary" onClick={onContinue} disabled={closing}>Continuar</SlotButton>
-        : <SlotButton icon="person-add" variant="primary" onClick={onCreate} disabled={closing}>Criar Personagem</SlotButton>}
+        : <SlotButton icon="person-add" variant="primary" onClick={onCreate} disabled={closing}>{draft?'Editar Personagem':'Criar Personagem'}</SlotButton>}
       <SlotButton icon="trash" onClick={onDelete} disabled={closing}>Excluir</SlotButton>
     </div>
     <SlotButton icon="back" variant="back" autoFocus onClick={onBack} disabled={closing}>Voltar</SlotButton>

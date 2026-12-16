@@ -12,11 +12,25 @@ export type Campaign = {
   updatedAt:string;
   thumbnailUrl?:string;
 };
-export type SaveRecord=Campaign&{slotId:SlotId;revision:number};
+export type CharacterStatus='draft'|'ready';
+export type SaveRecord=Campaign&{slotId:SlotId;revision:number;creatorStatus?:CharacterStatus};
+export type CharacterWrite={status:CharacterStatus;name:string;appearance:Campaign['character']['appearance']};
 export type SaveSlotModel={id:SlotId;campaign:SaveRecord|null};
 export type SaveVersion=Pick<SaveRecord,'revision'|'updatedAt'>;
 export const sameSaveVersion=(a:SaveVersion,b:SaveVersion)=>a.revision===b.revision&&a.updatedAt===b.updatedAt;
+export class CharacterConflict extends Error {
+  constructor(){super('Este slot mudou ou já está ocupado. Volte aos saves e abra a versão mais recente.');}
+}
+export function assertCharacterSlot(existing:SaveRecord|null,expected:SaveVersion|null){
+  if(existing ? existing.creatorStatus!=='draft'||!expected||!sameSaveVersion(existing,expected) : expected!==null)throw new CharacterConflict();
+}
+export function characterCampaign(input:CharacterWrite):Campaign{
+  return {storyName:'Second Dawn',character:{name:input.name,appearance:input.appearance},
+    chapter:{id:'antes-da-historia',sceneId:'protagonista',title:'História não iniciada'},
+    choices:{},relationships:{},inventory:{},progress:{},updatedAt:new Date().toISOString()};
+}
 export interface SaveRepository {
+  saveCharacter:(id:SlotId,expected:SaveVersion|null,input:CharacterWrite)=>Promise<SaveRecord>;
   remove:(id:SlotId,expected:SaveVersion)=>Promise<void>;
   list:()=>Promise<ReadonlyArray<SaveRecord>>;
   load:(id:SlotId)=>Promise<SaveRecord|null>;
@@ -50,11 +64,18 @@ export function createSessionSaveRepository():SaveRepository {
       if(!sameSaveVersion(existing,expected))throw new Error('O save foi alterado.');
       slots.delete(id);
     },
+    async saveCharacter(id,expected,input){
+      check(id);
+      const existing=slots.get(id)??null;
+      assertCharacterSlot(existing,expected);
+      const next=structuredClone({...characterCampaign(input),slotId:id,revision:(existing?.revision??0)+1,creatorStatus:input.status});
+      slots.set(id,next);return structuredClone(next);
+    },
     async update(id,expectedRevision,campaign){
       check(id);
       const existing=slots.get(id);
-      if(!existing||existing.revision!==expectedRevision)throw new Error('O save foi alterado. Abra a versão mais recente.');
-      const next=structuredClone({...campaign,slotId:id,revision:expectedRevision+1});
+      if(!existing||existing.creatorStatus==='draft'||existing.revision!==expectedRevision)throw new Error('O save foi alterado. Abra a versão mais recente.');
+      const next=structuredClone({...campaign,slotId:id,revision:expectedRevision+1,creatorStatus:existing.creatorStatus});
       slots.set(id,next);return structuredClone(next);
     }
   };

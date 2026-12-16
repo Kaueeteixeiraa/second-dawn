@@ -24,10 +24,68 @@ service cloud.firestore {
     return n is int && n >= 1 && n <= 10
       && ['save-01','save-02','save-03','save-04','save-05','save-06','save-07','save-08','save-09','save-10'][n-1] == id;
   }
+  function hex(c) { return c is string && c.matches('^#[0-9a-fA-F]{6}$'); }
+  function optionalHex(c) { return c == null || hex(c); }
+  function choice(n,max) { return n is int && n >= 0 && n < max; }
+  function characterLook(a) {
+    let keys = ['version','body','pose','hair','eyes','nose','mouth','horns','tail','outfit','pupils','skin','hairColor','eyeColor','hornColor','tailColor','main','trim','a0','a1','a2','a3','a4','a5','a6','a7','a8','a9'];
+    return a is map && a.keys().hasAll(keys) && a.keys().hasOnly(keys) && a.version == 1
+      && choice(a.body,10)
+      && choice(a.pose,10)
+      && choice(a.hair,10)
+      && choice(a.eyes,10)
+      && choice(a.nose,10)
+      && choice(a.mouth,10)
+      && choice(a.horns,11)
+      && choice(a.tail,11)
+      && choice(a.outfit,10)
+      && choice(a.pupils,4)
+      && hex(a.skin)
+      && hex(a.hairColor)
+      && hex(a.eyeColor)
+      && hex(a.hornColor)
+      && hex(a.tailColor)
+      && hex(a.main)
+      && hex(a.trim)
+      && optionalHex(a.a0)
+      && optionalHex(a.a1)
+      && optionalHex(a.a2)
+      && optionalHex(a.a3)
+      && optionalHex(a.a4)
+      && optionalHex(a.a5)
+      && optionalHex(a.a6)
+      && optionalHex(a.a7)
+      && optionalHex(a.a8)
+      && optionalHex(a.a9)
+      && !(a.a0 != null && a.a6 != null)
+      && !(a.a1 != null && a.a7 != null)
+      && !(a.a2 != null && a.a9 != null)
+      && !(a.a3 != null && a.a8 != null);
+  }
+  function characterState(d) {
+    let name = d.characterName;
+    let state = d.creatorStatus;
+    return (state == 'draft' || state == 'ready')
+      && name is string && name.size() <= 20
+      && (state == 'draft' ? name.matches("^[\\p{L} ’'-]*$") :
+          name.size() >= 2 && name.matches("^\\p{L}[\\p{L} ’'-]*\\p{L}$"))
+      && characterLook(d.gameState.appearance)
+      && (state != 'draft' || (d.chapterId == 'antes-da-historia'
+        && d.sceneId == 'protagonista' && d.thumbnailUrl == null
+        && d.gameState.choices.size() == 0 && d.gameState.relationships.size() == 0
+        && d.gameState.inventory.size() == 0 && d.gameState.progress.size() == 0));
+  }
+  function keepsCharacterState(before,after) {
+    let prior = before.get('creatorStatus', 'legacy');
+    let next = after.get('creatorStatus', 'legacy');
+    return prior == 'draft' ? (next == 'draft' || next == 'ready')
+      : prior == next && (prior != 'ready' ||
+        (before.characterName == after.characterName && before.gameState.appearance == after.gameState.appearance));
+  }
   function save(id,d) {
     return d.keys().hasAll(['slotNumber','storyName','characterName','chapterId','sceneId','gameState','thumbnailUrl','createdAt','updatedAt','revision'])
-      && d.keys().hasOnly(['slotNumber','storyName','characterName','chapterId','sceneId','gameState','thumbnailUrl','createdAt','updatedAt','revision'])
-      && slot(id,d.slotNumber) && limited(d.storyName,120) && limited(d.characterName,100)
+      && d.keys().hasOnly(['slotNumber','storyName','characterName','chapterId','sceneId','gameState','thumbnailUrl','createdAt','updatedAt','revision','creatorStatus'])
+      && slot(id,d.slotNumber) && limited(d.storyName,120)
       && limited(d.chapterId,100) && limited(d.sceneId,100)
       && d.revision is int && d.revision > 0 && d.updatedAt == request.time
       && (d.thumbnailUrl == null || (limited(d.thumbnailUrl,1024) && d.thumbnailUrl.matches('^https://.+$')))
@@ -39,7 +97,8 @@ service cloud.firestore {
       && d.gameState.choices is map && d.gameState.choices.size() <= 2000
       && d.gameState.relationships is map && d.gameState.relationships.size() <= 200
       && d.gameState.inventory is map && d.gameState.inventory.size() <= 300
-      && d.gameState.progress is map && d.gameState.progress.size() <= 300;
+      && d.gameState.progress is map && d.gameState.progress.size() <= 300
+      && ('creatorStatus' in d ? characterState(d) : limited(d.characterName,100));
   }
   match /usernameClaims/{lower} {
    allow create: if request.auth != null && claim(lower,request.resource.data);
@@ -53,6 +112,7 @@ service cloud.firestore {
       && dateCreated(request.resource.data) && request.resource.data.revision == 1;
     allow delete: if verified(uid) && slot(id,resource.data.slotNumber);
     allow update: if verified(uid) && save(id,request.resource.data)
+      && keepsCharacterState(resource.data,request.resource.data)
       && request.resource.data.createdAt == resource.data.createdAt
       && request.resource.data.revision == resource.data.revision + 1;
    }
