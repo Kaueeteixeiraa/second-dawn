@@ -1,0 +1,111 @@
+/* A vertical composition shared by narrow and touch-first screens, not a scaled desktop. */
+@media (max-width:900px), (max-height:540px) and (pointer:coarse){
+  :root{color-scheme:only dark}
+  #root{
+    position:relative;
+    --mobile-left:max(clamp(8px,2.1vw,15px),env(safe-area-inset-left));
+    --mobile-right:max(clamp(8px,2.1vw,15px),env(safe-area-inset-right));
+    --mobile-top:max(12px,env(safe-area-inset-top));
+    --mobile-bottom:max(12px,env(safe-area-inset-bottom));
+    --mobile-gutter:clamp(12px,4vw,26px);
+  }
+  .frame{position:absolute;inset:var(--mobile-top) var(--mobile-right) var(--mobile-bottom) var(--mobile-left)}
+  .frame .corner{width:clamp(23px,6vw,43px)}
+  .frame-jewel{width:clamp(14px,4vw,21px)}
+  .frame-line--top,.frame-line--bottom{mask:linear-gradient(90deg,#000 calc(50% - 13px),transparent calc(50% - 10px),transparent calc(50% + 10px),#000 calc(50% + 13px))}
+  .frame-line--left,.frame-line--right{mask:linear-gradient(#000 calc(50% - 13px),transparent calc(50% - 10px),transparent calc(50% + 10px),#000 calc(50% + 13px))}
+  .atmosphere .mist--echo,.atmosphere .mist--deep{display:none}
+  .atmosphere .mist--nw{top:-6%;left:-42%;width:130vw;opacity:.59;animation:mobile-mist 46s ease-in-out infinite alternate;--direction:9%;--fog-low:.42}
+  .atmosphere .mist--se{right:-42%;bottom:-5%;width:128vw;opacity:.56;animation:mobile-mist 53s ease-in-out -17s infinite alternate;--direction:-8%;--fog-low:.38}
+  .atmosphere .vignette{background:radial-gradient(ellipse at 50% 40%,#0c0203a8 4%,#0c020345 56%,transparent 90%)}
+
+  .stage{
+    min-height:100svh;min-height:100dvh;
+    padding:calc(var(--mobile-top) + 16px) calc(var(--mobile-right) + var(--mobile-gutter))
+      calc(var(--mobile-bottom) + 18px) calc(var(--mobile-left) + var(--mobile-gutter));
+  }
+  .stage.stage--home{padding-block:calc(var(--mobile-top) + 23px) calc(var(--mobile-bottom) + 26px)}
+  .stage.stage--registration,.stage.stage--auth{
+    align-items:start;
+    padding-block:calc(var(--mobile-top) + 18px) calc(var(--mobile-bottom) + 19px + var(--keyboard-room,0px));
+  }
+  .home{
+    --u:clamp(6px,2.4vw,12px);
+    position:static;top:auto;width:min(100%,29rem);min-width:0;
+  }
+  :is(.home,.registration-brand) .brand:not(.brand--compact) .wordmark{transform:none}
+  :is(.home,.registration-brand) .wordmark-line{
+    background:none;color:#fae3bf;-webkit-text-fill-color:#fae3bf;
+    text-shadow:0 2px 5px #090205;
+  }
+  :is(.home,.registration-brand) .brand-tail{left:41%;width:53%;opacity:.48}
+  :is(.home,.registration-brand) .brand-caption{color:#ffe5c4;text-shadow:0 2px 4px #080304;gap:.35em}
+  :is(.home,.registration-brand) .brand-caption span{width:1.6em}
+  .home .wordmark{font-size:clamp(3rem,14vw,6.05rem)}
+  .home .brand-star{width:clamp(67px,22vw,126px)}
+  .home .brand-caption{font-size:clamp(1.28rem,5.2vw,2rem)}
+  .home .brand-flourish{width:92%;margin-top:5px}
+  .home-actions{width:min(100%,23rem);gap:12px;margin-top:clamp(12px,4svh,30px)}
+  .home .portal-button{height:clamp(54px,8svh,72px);font-size:clamp(1.65rem,6.6vw,2.36rem)}
+
+  .registration{
+    --reg:clamp(8px,2.4vw,13px);
+    width:min(100%,32rem);grid-template-columns:minmax(0,1fr);gap:12px;
+  }
+  .registration-brand{--u:clamp(5px,1.7vw,8.5px);position:static;width:min(100%,19rem)}
+  .registration-brand .wordmark{font-size:clamp(2.3rem,10.9vw,4.18rem);margin-top:3px}
+  .registration-brand .brand-star{width:clamp(44px,14.5vw,72px)}
+  .registration-brand .brand-caption{font-size:clamp(1.05rem,4.4vw,1.54rem);margin-top:6px}
+  .registration-brand .brand-flourish{display:none}
+  .registration-divider{
+    display:block;position:relative;left:auto;justify-self:center;width:90%;height:14px;
+    background:linear-gradient(90deg,transparent,#b62c3a 40%,transparent 47%,transparent 53%,#b62c3a 60%,transparent) center/100% 1px no-repeat;
+  }
+  .registration-divider svg{width:17px}
+  .registration-divider::before,.registration-divider::after{top:calc(50% - 2px);left:calc(50% - 14px);width:4px;height:4px}
+  .registration-divider::after{left:calc(50% + 10px)}
+  .registration-body{left:auto}
+  .registration .registration-heading{margin-bottom:15px}
+  .registration .registration-heading h1{
+    font-size:clamp(2.14rem,8.4vw,3.25rem);line-height:1.04;white-space:normal;gap:.22em;
+  }
+  .registration .registration-heading p{font-size:clamp(1.1rem,4.7vw,1.36rem);line-height:1.2;margin-top:7px}
+  .registration-fields{gap:10px}
+  .registration .registration-input{height:52px;padding-inline:9px 4px}
+  .registration .registration-input input{font-size:clamp(1.13rem,5.2vw,1.35rem);padding-inline:10px}
+  .registration-input-icon{width:35px;padding-right:7px}
+  .registration-input-icon svg,.registration-reveal svg{width:21px}
+  .registration-reveal{width:48px;height:48px}
+  .registration input:not([type=checkbox]),.auth input:not([type=checkbox]){min-height:0;scroll-margin-block:20px 28px}
+  .registration-form .registration-field[data-error],.registration-form .registration-terms[data-error]{padding-bottom:0}
+  .registration-form :is(.registration-field,.registration-terms) .registration-error{
+    position:static;margin:5px 9px 0;font-size:.79rem;line-height:1.25;
+  }
+  .registration .registration-terms{margin:9px 3px 12px}
+  .registration .registration-terms-line{font-size:1.08rem;line-height:1.22;min-height:48px}
+  .registration-terms-line label{padding-block:9px}
+  .registration .login-extras{display:flex;justify-content:space-between;gap:4px 10px}
+  .registration .login-recover,.login-screen .registration-terms button.login-recover{min-height:48px;padding:7px 3px;font-size:1.09rem}
+  .registration .registration-buttons{gap:9px}
+  .registration .registration-buttons .portal-button{width:100%;height:54px;font-size:1.76rem}
+  .registration .registration-buttons .portal-button--secondary{width:min(80%,23rem);height:48px;font-size:1.47rem}
+  .registration-status{font-size:.8rem;line-height:1.3;margin-top:8px;overflow-wrap:anywhere}
+  .registration .login-arrival{font-size:.87rem;overflow-wrap:anywhere}
+  .auth .field input{font-size:16px;height:48px}
+  .stage .portal-button:active{filter:brightness(1.18) drop-shadow(0 0 7px #e5233d80)}
+}
+@keyframes mobile-mist{
+  from{transform:translate3d(0,1%,0) rotate(var(--angle));opacity:var(--fog-low)}
+  to{transform:translate3d(var(--direction),-4%,0) rotate(var(--angle));opacity:.62}
+}
+@media (max-width:360px){
+  .registration .login-extras{column-gap:7px}
+  .registration .login-extras .registration-terms-line,.login-screen .registration-terms button.login-recover{font-size:1.01rem}
+  .registration .login-extras .registration-terms-line{gap:.35em}
+}
+@media (max-width:900px) and (hover:none){
+  .stage .portal-button:hover:not(:active){transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .atmosphere .mist{will-change:auto}
+}

@@ -18,7 +18,9 @@ import type { EmailCallback } from './auth/clientConfig';
 import { ResetPassword } from './auth/ResetPassword';
 import { CreditsPage } from './credits/CreditsPage';
 import { LoadingScreen } from './loading/LoadingScreen';
+import { mobileLayoutQuery, useMobileKeyboard } from './ui/useMobileKeyboard';
 import './styles.css';
+import './mobile.css';
 
 type Route = 'inicio' | AuthScreen;
 const routes = new Set(['entrar','criar-conta','recuperar']);
@@ -44,6 +46,10 @@ export function App({service=previewAuth,saves,repositoryFor,emailCallback}:{
   const [arrival,setArrival]=useState<LoginArrival|null>(null);
   const homeButton=useRef<HTMLDivElement>(null);
   const change=useRef(false);
+  useMobileKeyboard(postLogin==='none'&&(resetting||route!=='inicio'));
+  useEffect(()=>{
+    if(change.current&&postLogin==='none'&&window.matchMedia(mobileLayoutQuery).matches)window.scrollTo(0,0);
+  },[route,postLogin]);
   useEffect(()=>{
     const handle=()=>{change.current=true;setRoute(getRoute());};
     window.addEventListener('hashchange',handle);
